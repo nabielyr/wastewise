@@ -152,7 +152,7 @@ Buat `notebooks/01_eda.ipynb`. Setiap step menambah satu bagian ke notebook, len
 - [x] **2.6** Analisis per center, center type, dan region. → `docs(eda): analyze demand by center and region`
 - [x] **2.7** Efek harga (diskon = base_price − checkout_price) dan promo (emailer, homepage) terhadap order. → `docs(eda): analyze price and promotion effects`
 - [x] **2.8** Cek kelengkapan time series: apakah tiap kombinasi center-meal punya data tiap minggu (gap, series pendek). → `docs(eda): check time series completeness per series`
-- [ ] **2.9** Simpan figure penting ke `reports/figures/` dan tulis ringkasan temuan di akhir notebook. → `docs(eda): export key figures and summarize findings`
+- [x] **2.9** Simpan figure penting ke `reports/figures/` dan tulis ringkasan temuan di akhir notebook. → `docs(eda): export key figures and summarize findings`
 
 ### Fase 3: Cleaning & validasi data
 
