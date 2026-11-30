@@ -50,3 +50,10 @@ so later phases (and the README) can point back here.
 - Decision: When no Kaggle credentials are configured, `download.py` downloads the dataset through `python -m kaggle` without logging in. Credentials are only required if that fails.
 - Reason: `kannanaikkal/food-demand-forecasting` is public (license DbCL-1.0) and the Kaggle CLI allows logged-out downloads. The Python library only permits anonymous access when it runs as the CLI, so the fallback shells out to it. Verified: the download produces `train.csv`, `fulfilment_center_info.csv`, `meal_info.csv`, `test.csv` (plus `sample_submission.csv`, unused).
 - Alternatives considered: Requiring a token for everyone (blocks reproducibility for no benefit on a public dataset).
+
+### D-006: Cleaning rules
+- Date: 2026-11-30
+- Phase / step: 3.1
+- Decision: (1) Drop rows only for hard validity violations (missing key/price/target, non-positive price or orders, promo flag outside 0/1, duplicated week-center-meal key). The real data has none, so no rows are dropped. (2) Keep extreme orders. (3) Do not fill missing weeks with 0. (4) Flag rows with `checkout_price / base_price < 0.2` as `price_anomaly` (4 rows) instead of deleting them. (5) Drop the `id` column.
+- Reason: EDA showed extremes are real, coordinated demand spikes (e.g. meal 2290 in week 5 across centers); deleting them would hide demand the business had to serve. Missing weeks cannot be told apart from "meal not offered", so a 0 would be an invented observation. The 0.2 threshold isolates the clearly implausible prices (e.g. 2.97 vs base 316.25) while leaving genuine deep discounts (ratio 0.3 to 0.5) untouched. `id` carries no information.
+- Alternatives considered: Winsorising orders (distorts the target the waste simulation is evaluated on); zero-filling gaps (biases forecasts downward for low-volume series); dropping anomalies (only 4 rows, flag keeps the option open for the model).
