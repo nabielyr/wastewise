@@ -159,7 +159,7 @@ Buat `notebooks/01_eda.ipynb`. Setiap step menambah satu bagian ke notebook, len
 - [x] **3.1** Tulis `src/wastewise/data/clean.py`: tangani masalah yang ditemukan di EDA (tipe data, outlier, nilai tidak valid). Catat keputusan di `decisions.md`. → `feat: add data cleaning pipeline`
 - [x] **3.2** Test untuk fungsi cleaning. → `test: add tests for cleaning functions`
 - [x] **3.3** Tulis `src/wastewise/data/validate.py`: cek skema dan aturan sederhana (kolom wajib ada, order ≥ 0, harga > 0, minggu berurutan). → `feat: add schema and sanity validation`
-- [ ] **3.4** Test untuk validasi (termasuk kasus data yang sengaja salah). → `test: add tests for data validation`
+- [x] **3.4** Test untuk validasi (termasuk kasus data yang sengaja salah). → `test: add tests for data validation`
 - [ ] **3.5** Buat script `make clean-data` yang menghasilkan `data/processed/clean.parquet`. → `feat: add cli entrypoint to build clean dataset`
 
 ### Fase 4: Feature engineering
