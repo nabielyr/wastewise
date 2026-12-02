@@ -166,7 +166,7 @@ Buat `notebooks/01_eda.ipynb`. Setiap step menambah satu bagian ke notebook, len
 
 Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage**: fitur di minggu t hanya boleh memakai informasi sampai minggu t−1 (kecuali fitur harga dan promo minggu t, yang memang diketahui sebelum minggu berjalan).
 
-- [ ] **4.1** Tentukan dan dokumentasikan horizon forecast (default: 1 minggu ke depan) dan skema split waktu di `decisions.md`. → `docs: define forecast horizon and validation scheme`
+- [x] **4.1** Tentukan dan dokumentasikan horizon forecast (default: 1 minggu ke depan) dan skema split waktu di `decisions.md`. → `docs: define forecast horizon and validation scheme`
 - [ ] **4.2** Fitur harga: diskon absolut, diskon persen, rasio harga terhadap rata-rata harga meal. → `feat: add price and discount features`
 - [ ] **4.3** Fitur lag order (lag 1, 2, 3, 4, 8, 12 minggu) per center-meal. → `feat: add lagged demand features`
 - [ ] **4.4** Fitur rolling (mean, std, min, max untuk window 4 dan 12 minggu), di-shift supaya tidak bocor. → `feat: add rolling window demand features`

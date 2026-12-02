@@ -57,3 +57,15 @@ so later phases (and the README) can point back here.
 - Decision: (1) Drop rows only for hard validity violations (missing key/price/target, non-positive price or orders, promo flag outside 0/1, duplicated week-center-meal key). The real data has none, so no rows are dropped. (2) Keep extreme orders. (3) Do not fill missing weeks with 0. (4) Flag rows with `checkout_price / base_price < 0.2` as `price_anomaly` (4 rows) instead of deleting them. (5) Drop the `id` column.
 - Reason: EDA showed extremes are real, coordinated demand spikes (e.g. meal 2290 in week 5 across centers); deleting them would hide demand the business had to serve. Missing weeks cannot be told apart from "meal not offered", so a 0 would be an invented observation. The 0.2 threshold isolates the clearly implausible prices (e.g. 2.97 vs base 316.25) while leaving genuine deep discounts (ratio 0.3 to 0.5) untouched. `id` carries no information.
 - Alternatives considered: Winsorising orders (distorts the target the waste simulation is evaluated on); zero-filling gaps (biases forecasts downward for low-volume series); dropping anomalies (only 4 rows, flag keeps the option open for the model).
+
+### D-007: Forecast horizon and validation scheme
+- Date: 2026-12-02
+- Phase / step: 4.1
+- Decision:
+  - **Horizon**: 1 week ahead. The forecast for week t is made at the end of week t-1, so demand features may use observed orders up to week t-1 only. Price, discount and promotion flags of week t are allowed, because the business sets them before the week starts.
+  - **Evaluation is one-step-ahead**: in validation and holdout, each week's forecast uses the actual orders of the previous weeks (rolling origin), which matches weekly planning in a kitchen.
+  - **Split by week, never by row**: train = weeks 1 to 125, validation = weeks 126 to 135 (10 weeks), holdout = weeks 136 to 145 (last 10 weeks, `HOLDOUT_WEEKS`). Holdout is touched only for the final comparison of models and stocking policies.
+  - **Cross validation (step 6.3)**: expanding window inside weeks 1 to 135, several folds of 10 validation weeks each, training always on all weeks before the fold.
+  - **Lags by week number**: a lag of k means "orders in week t-k of the same series", looked up by week, so gaps produce NaN instead of borrowing an older week.
+- Reason: A 1-week horizon is the natural planning cycle for weekly orders and keeps the waste simulation simple (prepare once per week). Random row splits would leak future demand through lag features and overstate accuracy. 10 holdout weeks give about 31,000 evaluation rows (3,547 series are active in that window), enough for stable segment-level metrics.
+- Alternatives considered: Multi-week horizons (more realistic for ingredient procurement, left as future work because lags would need recursive forecasting); a single random split (leaks); a holdout of 52 weeks (would remove a third of the training history).
