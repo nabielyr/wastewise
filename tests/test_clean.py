@@ -1,15 +1,23 @@
 """Tests for the cleaning rules."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from wastewise.data.clean import (
     MIN_PRICE_RATIO,
+    build_clean_dataset,
     clean,
     drop_invalid_rows,
     flag_price_anomalies,
+    load_clean,
 )
+from wastewise.data.load import save_merged_train
+from wastewise.data.validate import find_problems
+
+FIXTURE_RAW = Path(__file__).parent / "fixtures" / "raw"
 
 
 def make_orders(**overrides):
@@ -120,3 +128,20 @@ def test_report_summary_mentions_counts():
     _, report = clean(make_orders(num_orders=[50, 0, 60]))
     text = report.summary()
     assert "rows in=3" in text and "non_positive_orders=1" in text
+
+
+def test_build_clean_dataset_end_to_end(tmp_path):
+    interim, processed = tmp_path / "interim", tmp_path / "processed"
+    save_merged_train(FIXTURE_RAW, interim)
+    out_path = build_clean_dataset(interim, processed)
+
+    assert out_path == processed / "clean.parquet"
+    cleaned = load_clean(processed)
+    assert len(cleaned) == 6
+    assert find_problems(cleaned) == []
+    assert "price_anomaly" in cleaned.columns
+
+
+def test_load_clean_missing_file_hint(tmp_path):
+    with pytest.raises(FileNotFoundError, match="make clean-data"):
+        load_clean(tmp_path)

@@ -9,7 +9,7 @@ else
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help venv install lint format test data interim
+.PHONY: help venv install lint format test data interim clean-data
 
 help:
 	@echo Targets:
@@ -19,6 +19,7 @@ help:
 	@echo   test     run the test suite
 	@echo   data     download the raw Kaggle dataset into data/raw
 	@echo   interim  merge raw files into data/interim/train_merged.parquet
+	@echo   clean-data  clean and validate into data/processed/clean.parquet
 
 venv:
 	$(SYS_PY) -m venv .venv
@@ -44,3 +45,6 @@ data:
 
 interim: data
 	$(PY) -m wastewise.data.load
+
+clean-data: interim
+	$(PY) -m wastewise.data.clean

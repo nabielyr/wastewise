@@ -27,6 +27,7 @@ CENTER_INFO_FILE = "fulfilment_center_info.csv"
 MEAL_INFO_FILE = "meal_info.csv"
 
 MERGED_TRAIN_FILE = "train_merged.parquet"
+CLEAN_FILE = "clean.parquet"
 
 TARGET_COL = "num_orders"
 SERIES_KEYS = ("center_id", "meal_id")

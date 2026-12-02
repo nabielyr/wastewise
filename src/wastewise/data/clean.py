@@ -4,15 +4,28 @@ The raw data turned out to be clean (no nulls, duplicates or impossible values),
 is mostly defensive: it enforces the rules, records what it changed, and flags suspicious prices
 instead of deleting them. Missing weeks are deliberately NOT filled with zeros (see
 docs/decisions.md D-006).
+
+Running this module builds data/processed/clean.parquet from data/interim/:
+    python -m wastewise.data.clean
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pandas as pd
 
-from wastewise.config import SERIES_KEYS, TARGET_COL, TIME_COL
+from wastewise.config import (
+    CLEAN_FILE,
+    INTERIM_DATA_DIR,
+    PROCESSED_DATA_DIR,
+    SERIES_KEYS,
+    TARGET_COL,
+    TIME_COL,
+)
+from wastewise.data.load import load_interim_merged
+from wastewise.data.validate import validate
 
 KEY_COLS = [TIME_COL, *SERIES_KEYS]
 DROP_COLS = ["id"]
@@ -86,3 +99,29 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
     report.rows_out = len(out)
     report.price_anomalies = int(out["price_anomaly"].sum())
     return out, report
+
+
+def build_clean_dataset(
+    interim_dir: Path = INTERIM_DATA_DIR, processed_dir: Path = PROCESSED_DATA_DIR
+) -> Path:
+    """Clean and validate the interim merged data, then write it to ``processed_dir``."""
+    cleaned, report = clean(load_interim_merged(interim_dir))
+    validate(cleaned)
+    out_path = Path(processed_dir) / CLEAN_FILE
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    cleaned.to_parquet(out_path, index=False)
+    print(f"Cleaning: {report.summary()}")
+    print(f"Wrote validated clean dataset to {out_path}")
+    return out_path
+
+
+def load_clean(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
+    """Read the clean dataset written by ``build_clean_dataset``."""
+    path = Path(processed_dir) / CLEAN_FILE
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} not found. Run `make clean-data` first.")
+    return pd.read_parquet(path)
+
+
+if __name__ == "__main__":
+    build_clean_dataset()
