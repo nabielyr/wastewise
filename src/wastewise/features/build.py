@@ -69,3 +69,52 @@ def add_lag_features(df: pd.DataFrame, lags: tuple[int, ...] = DEMAND_LAGS) -> p
     prev_week = out.sort_values([*KEYS, TIME_COL]).groupby(KEYS, observed=True)[TIME_COL].shift(1)
     out["weeks_since_last_obs"] = (out[TIME_COL] - prev_week.reindex(out.index)).astype("float32")
     return out
+
+
+ROLLING_WINDOWS = (4, 12)
+ROLLING_STATS = ("mean", "std", "min", "max")
+
+
+def to_wide(df: pd.DataFrame, col: str, keys: list[str] = KEYS) -> pd.DataFrame:
+    """Pivot ``col`` to one row per week (all weeks in range, gaps as NaN), one column per group."""
+    wide = df.pivot(index=TIME_COL, columns=keys, values=col)
+    weeks = range(int(wide.index.min()), int(wide.index.max()) + 1)
+    return wide.reindex(weeks)
+
+
+def lookup_wide(wide: pd.DataFrame, df: pd.DataFrame, keys: list[str] = KEYS) -> np.ndarray:
+    """Return the value of ``wide`` at (week, group) for every row of ``df``."""
+    rows = wide.index.get_indexer(df[TIME_COL])
+    if len(keys) == 1:
+        cols = wide.columns.get_indexer(df[keys[0]])
+    else:
+        cols = wide.columns.get_indexer(pd.MultiIndex.from_arrays([df[key] for key in keys]))
+    values = wide.to_numpy(dtype="float64")
+    result = np.full(len(df), np.nan)
+    found = (rows >= 0) & (cols >= 0)
+    result[found] = values[rows[found], cols[found]]
+    return result
+
+
+def add_rolling_features(
+    df: pd.DataFrame,
+    windows: tuple[int, ...] = ROLLING_WINDOWS,
+    stats: tuple[str, ...] = ROLLING_STATS,
+) -> pd.DataFrame:
+    """Add ``orders_roll{w}_{stat}`` over weeks t-w .. t-1 of the same series.
+
+    The series is shifted by one week before rolling, so week t never sees its own orders.
+    Windows are measured in weeks, not rows: missing weeks count as NaN inside the window and are
+    skipped by the statistic. std needs at least 2 observations, the others at least 1.
+    """
+    out = df.copy()
+    shifted = to_wide(out, TARGET_COL).astype("float64").shift(1)
+    for w in windows:
+        roller = shifted.rolling(w, min_periods=1)
+        for stat in stats:
+            if stat == "std":
+                values = shifted.rolling(w, min_periods=2).std()
+            else:
+                values = getattr(roller, stat)()
+            out[f"orders_roll{w}_{stat}"] = lookup_wide(values, out).astype("float32")
+    return out
