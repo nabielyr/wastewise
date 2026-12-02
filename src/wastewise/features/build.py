@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from wastewise.config import SERIES_KEYS, TIME_COL
+from wastewise.config import SERIES_KEYS, TARGET_COL, TIME_COL
 
 KEYS = list(SERIES_KEYS)
 
@@ -49,4 +49,23 @@ def add_price_features(df: pd.DataFrame) -> pd.DataFrame:
     home = out["homepage_featured"].astype(bool)
     out["promo_any"] = (email | home).astype(np.int8)
     out["promo_both"] = (email & home).astype(np.int8)
+    return out
+
+
+DEMAND_LAGS = (1, 2, 3, 4, 8, 12, 52)
+
+
+def add_lag_features(df: pd.DataFrame, lags: tuple[int, ...] = DEMAND_LAGS) -> pd.DataFrame:
+    """Add ``orders_lag{k}``: orders of the same series in week t-k, looked up by week number.
+
+    Lag 52 (same week last year) is included because EDA found weak yearly seasonality.
+    A lag is NaN when that week is missing from the series; no zero-filling.
+    Also adds ``weeks_since_last_obs``: weeks between t and the series' previous observed week.
+    """
+    out = df.copy()
+    for k in lags:
+        out[f"orders_lag{k}"] = lag_by_week(out, TARGET_COL, k).astype("float32")
+
+    prev_week = out.sort_values([*KEYS, TIME_COL]).groupby(KEYS, observed=True)[TIME_COL].shift(1)
+    out["weeks_since_last_obs"] = (out[TIME_COL] - prev_week.reindex(out.index)).astype("float32")
     return out
