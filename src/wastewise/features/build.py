@@ -118,3 +118,24 @@ def add_rolling_features(
                 values = getattr(roller, stat)()
             out[f"orders_roll{w}_{stat}"] = lookup_wide(values, out).astype("float32")
     return out
+
+
+AGGREGATE_LEVELS = {"meal": ["meal_id"], "center": ["center_id"], "category": ["category"]}
+
+
+def add_aggregate_features(df: pd.DataFrame, roll_window: int = 4) -> pd.DataFrame:
+    """Add lagged demand of the series' meal, center and category across the whole network.
+
+    For each level the mean orders per active row is computed per week, then shifted by one week:
+    ``{level}_mean_lag1`` is week t-1 and ``{level}_mean_roll{w}`` the mean over weeks t-w .. t-1.
+    These tell the model how the meal (all centers), the center (all meals) and the category are
+    trending, which helps short or gappy series. Week t's own orders are never used.
+    """
+    out = df.copy()
+    for level, keys in AGGREGATE_LEVELS.items():
+        weekly = out.groupby([TIME_COL, *keys], observed=True)[TARGET_COL].mean().reset_index()
+        shifted = to_wide(weekly, TARGET_COL, keys).shift(1)
+        rolled = shifted.rolling(roll_window, min_periods=1).mean()
+        out[f"{level}_mean_lag1"] = lookup_wide(shifted, out, keys).astype("float32")
+        out[f"{level}_mean_roll{roll_window}"] = lookup_wide(rolled, out, keys).astype("float32")
+    return out
