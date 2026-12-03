@@ -173,3 +173,30 @@ def category_levels(df: pd.DataFrame) -> dict[str, list]:
 def categorical_feature_names() -> list[str]:
     """Names of the categorical model features produced by ``add_categorical_features``."""
     return [f"{col}_cat" for col in CODE_COLS] + list(LABEL_COLS)
+
+
+WEEKS_PER_YEAR = 52
+
+
+def add_time_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add calendar-free time features (the data has a week index only, no dates).
+
+    - ``week_of_cycle``: position in an assumed 52-week year (1..52), plus ``week_sin``/``week_cos``
+      so week 52 and week 1 are close
+    - ``trend``: the raw week index, for slow drift
+    - ``series_age``: weeks since the series' first observation (uses only weeks <= t)
+    - ``series_obs_count``: number of earlier weeks with orders in the series
+    """
+    out = df.copy()
+    week = out[TIME_COL].astype("int32")
+    out["week_of_cycle"] = ((week - 1) % WEEKS_PER_YEAR + 1).astype(np.int8)
+    angle = 2 * np.pi * (out["week_of_cycle"] - 1) / WEEKS_PER_YEAR
+    out["week_sin"] = np.sin(angle).astype("float32")
+    out["week_cos"] = np.cos(angle).astype("float32")
+    out["trend"] = week
+
+    ordered = out.sort_values([*KEYS, TIME_COL])
+    grouped = ordered.groupby(KEYS, observed=True)[TIME_COL]
+    out["series_age"] = (ordered[TIME_COL] - grouped.transform("min")).reindex(out.index)
+    out["series_obs_count"] = grouped.cumcount().reindex(out.index).astype("int32")
+    return out
