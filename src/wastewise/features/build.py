@@ -139,3 +139,37 @@ def add_aggregate_features(df: pd.DataFrame, roll_window: int = 4) -> pd.DataFra
         out[f"{level}_mean_lag1"] = lookup_wide(shifted, out, keys).astype("float32")
         out[f"{level}_mean_roll{roll_window}"] = lookup_wide(rolled, out, keys).astype("float32")
     return out
+
+
+# Identifier-like integers that must be treated as labels, not quantities
+CODE_COLS = ("center_id", "meal_id", "city_code", "region_code")
+# Already categorical in the clean data
+LABEL_COLS = ("center_type", "category", "cuisine")
+
+
+def add_categorical_features(
+    df: pd.DataFrame, categories: dict[str, list] | None = None
+) -> pd.DataFrame:
+    """Add ``{col}_cat`` category columns for ID/code columns and fix category order for labels.
+
+    Category levels are sorted so the integer codes are stable across runs. Pass ``categories``
+    (from ``category_levels``) to reuse the training levels on new data; unseen values become NaN.
+    The original integer ID columns are kept because they are the series keys.
+    """
+    out = df.copy()
+    categories = categories or category_levels(out)
+    for col in CODE_COLS:
+        out[f"{col}_cat"] = pd.Categorical(out[col], categories=categories[col])
+    for col in LABEL_COLS:
+        out[col] = pd.Categorical(out[col].astype("object"), categories=categories[col])
+    return out
+
+
+def category_levels(df: pd.DataFrame) -> dict[str, list]:
+    """Return the sorted levels of every categorical feature in ``df``."""
+    return {col: sorted(df[col].dropna().unique().tolist()) for col in (*CODE_COLS, *LABEL_COLS)}
+
+
+def categorical_feature_names() -> list[str]:
+    """Names of the categorical model features produced by ``add_categorical_features``."""
+    return [f"{col}_cat" for col in CODE_COLS] + list(LABEL_COLS)
