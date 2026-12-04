@@ -173,7 +173,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 - [x] **4.5** Fitur agregat level lebih tinggi: rata-rata order per meal (semua center) dan per center (semua meal), juga lagged. → `feat: add aggregated center and meal level features`
 - [x] **4.6** Fitur kategorikal: encoding category, cuisine, center_type, region. → `feat: add categorical encodings`
 - [x] **4.7** Fitur waktu sederhana (minggu ke-n dalam siklus, indeks tren). → `feat: add time-based features`
-- [ ] **4.8** Test anti-leakage: pastikan fitur lag dan rolling di minggu t tidak memakai nilai minggu t. → `test: add leakage tests for lag and rolling features`
+- [x] **4.8** Test anti-leakage: pastikan fitur lag dan rolling di minggu t tidak memakai nilai minggu t. → `test: add leakage tests for lag and rolling features`
 - [ ] **4.9** Pipeline `make features` menghasilkan `data/processed/features.parquet`. → `feat: add feature building entrypoint`
 
 ### Fase 5: Baseline models
