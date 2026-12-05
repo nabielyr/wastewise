@@ -4,14 +4,19 @@ Leakage rule (docs/decisions.md D-007): a feature for week t may use orders up t
 Price and promotion columns of week t are allowed because they are set before the week starts.
 Anything that looks back in time is computed by week number, so gaps in a series become NaN
 instead of silently reaching further back.
+
+Running this module builds data/processed/features.parquet from the clean dataset:
+    python -m wastewise.features.build
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
-from wastewise.config import SERIES_KEYS, TARGET_COL, TIME_COL
+from wastewise.config import FEATURES_FILE, PROCESSED_DATA_DIR, SERIES_KEYS, TARGET_COL, TIME_COL
 
 KEYS = list(SERIES_KEYS)
 
@@ -200,3 +205,77 @@ def add_time_features(df: pd.DataFrame) -> pd.DataFrame:
     out["series_age"] = (ordered[TIME_COL] - grouped.transform("min")).reindex(out.index)
     out["series_obs_count"] = grouped.cumcount().reindex(out.index).astype("int32")
     return out
+
+
+BASE_NUMERIC = [
+    "checkout_price",
+    "base_price",
+    "emailer_for_promotion",
+    "homepage_featured",
+    "op_area",
+    "price_anomaly",
+]
+
+
+def build_features(df: pd.DataFrame, categories: dict[str, list] | None = None) -> pd.DataFrame:
+    """Run every feature step on the clean dataset and return it sorted by series and week."""
+    out = df.sort_values([*KEYS, TIME_COL]).reset_index(drop=True)
+    out = add_price_features(out)
+    out = add_lag_features(out)
+    out = add_rolling_features(out)
+    out = add_aggregate_features(out)
+    out = add_categorical_features(out, categories)
+    out = add_time_features(out)
+    out["price_anomaly"] = out["price_anomaly"].astype(np.int8)
+    return out
+
+
+def feature_columns(df: pd.DataFrame) -> list[str]:
+    """Model input columns: base numerics plus every engineered feature, in a stable order."""
+    engineered_prefixes = (
+        "discount",
+        "price_",
+        "promo_",
+        "orders_",
+        "weeks_since",
+        "meal_mean",
+        "center_mean",
+        "category_mean",
+        "week_",
+        "trend",
+        "series_",
+    )
+    engineered = [c for c in df.columns if c.startswith(engineered_prefixes) and c != TARGET_COL]
+    return (
+        BASE_NUMERIC
+        + [c for c in engineered if c not in BASE_NUMERIC]
+        + (categorical_feature_names())
+    )
+
+
+def build_features_dataset(processed_dir: Path = PROCESSED_DATA_DIR) -> Path:
+    """Build features from data/processed/clean.parquet and write features.parquet next to it."""
+    from wastewise.data.clean import load_clean
+
+    features = build_features(load_clean(processed_dir))
+    out_path = Path(processed_dir) / FEATURES_FILE
+    features.to_parquet(out_path, index=False)
+    n_features = len(feature_columns(features))
+    print(f"Wrote {len(features):,} rows with {n_features} model features to {out_path}")
+    return out_path
+
+
+def load_features(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
+    """Read the feature table written by ``build_features_dataset``.
+
+    Parquet does not keep the category dtype of integer-valued ``*_cat`` columns, so the
+    categorical encodings are rebuilt from the ID columns (deterministic, sorted levels).
+    """
+    path = Path(processed_dir) / FEATURES_FILE
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} not found. Run `make features` first.")
+    return add_categorical_features(pd.read_parquet(path))
+
+
+if __name__ == "__main__":
+    build_features_dataset()

@@ -28,6 +28,7 @@ MEAL_INFO_FILE = "meal_info.csv"
 
 MERGED_TRAIN_FILE = "train_merged.parquet"
 CLEAN_FILE = "clean.parquet"
+FEATURES_FILE = "features.parquet"
 
 TARGET_COL = "num_orders"
 SERIES_KEYS = ("center_id", "meal_id")
