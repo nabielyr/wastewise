@@ -46,3 +46,33 @@ def naive_last_week(df: pd.DataFrame) -> pd.Series:
 def forecast_sources(primary: pd.Series, df: pd.DataFrame) -> pd.Series:
     """Per-row source of the forecast: 'primary', a fallback column name, or 'missing'."""
     return _with_fallback(primary, df)[1]
+
+
+def moving_average(df: pd.DataFrame, window: int = 4) -> pd.Series:
+    """Forecast(t) = mean orders over weeks t-window .. t-1 (missing weeks skipped)."""
+    return _with_fallback(df[f"orders_roll{window}_mean"], df)[0].rename(f"ma{window}")
+
+
+def seasonal_naive(df: pd.DataFrame) -> pd.Series:
+    """Forecast(t) = orders in week t-52 (same week last year), else the naive fallback chain.
+
+    EDA found only weak yearly seasonality, so this is mainly a sanity check.
+    """
+    primary = df["orders_lag52"].fillna(df["orders_lag1"])
+    return _with_fallback(primary, df)[0].rename("seasonal_naive")
+
+
+BASELINES = {
+    "naive": naive_last_week,
+    "ma4": lambda df: moving_average(df, 4),
+    "ma12": lambda df: moving_average(df, 12),
+    "seasonal_naive": seasonal_naive,
+}
+
+
+def add_baseline_forecasts(df: pd.DataFrame) -> pd.DataFrame:
+    """Return ``df`` with one forecast column per baseline (named ``fc_<baseline>``)."""
+    out = df.copy()
+    for name, fn in BASELINES.items():
+        out[f"fc_{name}"] = fn(out)
+    return out

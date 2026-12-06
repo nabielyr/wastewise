@@ -61,3 +61,29 @@ def test_last_observed_respects_original_row_order():
     values = last_observed(df)
     assert values.iloc[:2].tolist() == [120.0, 100.0]
     assert np.isnan(values.iloc[2])
+
+
+def test_moving_average_uses_previous_four_weeks():
+    from wastewise.models.baselines import moving_average
+
+    df = make_features([1, 2, 3, 4, 5, 6], [100, 200, 300, 400, 500, 999])
+    assert moving_average(df, 4).iloc[5] == pytest.approx((200 + 300 + 400 + 500) / 4)
+
+
+def test_seasonal_naive_uses_week_minus_52_and_falls_back():
+    from wastewise.models.baselines import seasonal_naive
+
+    weeks = list(range(1, 55))
+    df = make_features(weeks, [w * 10 for w in weeks])
+    fc = seasonal_naive(df)
+    assert fc.iloc[52] == 10.0  # week 53 -> week 1
+    assert fc.iloc[10] == 100.0  # week 11 has no week -41 -> lag 1 (week 10)
+
+
+def test_add_baseline_forecasts_adds_all_columns():
+    from wastewise.models.baselines import BASELINES, add_baseline_forecasts
+
+    df = make_features(list(range(1, 15)), [100] * 14)
+    out = add_baseline_forecasts(df)
+    assert all(f"fc_{name}" in out for name in BASELINES)
+    assert out["fc_ma4"].iloc[-1] == pytest.approx(100.0)
