@@ -1,0 +1,69 @@
+"""Time-based train / validation / holdout split (docs/decisions.md D-007).
+
+Splits are made on week numbers, never on rows, so no future week leaks into training.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import pandas as pd
+
+from wastewise.config import HOLDOUT_WEEKS, TIME_COL, VALIDATION_WEEKS
+
+
+@dataclass(frozen=True)
+class SplitWeeks:
+    """Inclusive week ranges of each split."""
+
+    train: tuple[int, int]
+    validation: tuple[int, int]
+    holdout: tuple[int, int]
+
+    def describe(self) -> str:
+        return (
+            f"train weeks {self.train[0]}-{self.train[1]}, "
+            f"validation weeks {self.validation[0]}-{self.validation[1]}, "
+            f"holdout weeks {self.holdout[0]}-{self.holdout[1]}"
+        )
+
+
+def split_weeks(
+    first_week: int,
+    last_week: int,
+    validation_weeks: int = VALIDATION_WEEKS,
+    holdout_weeks: int = HOLDOUT_WEEKS,
+) -> SplitWeeks:
+    """Compute week ranges: holdout = last ``holdout_weeks``, validation = the block before it."""
+    holdout_start = last_week - holdout_weeks + 1
+    validation_start = holdout_start - validation_weeks
+    if validation_start <= first_week:
+        raise ValueError(
+            f"not enough weeks ({first_week}-{last_week}) for {validation_weeks} validation "
+            f"and {holdout_weeks} holdout weeks"
+        )
+    return SplitWeeks(
+        train=(first_week, validation_start - 1),
+        validation=(validation_start, holdout_start - 1),
+        holdout=(holdout_start, last_week),
+    )
+
+
+def time_split(
+    df: pd.DataFrame,
+    validation_weeks: int = VALIDATION_WEEKS,
+    holdout_weeks: int = HOLDOUT_WEEKS,
+) -> tuple[dict[str, pd.DataFrame], SplitWeeks]:
+    """Split ``df`` into train, validation and holdout frames by week number."""
+    weeks = split_weeks(
+        int(df[TIME_COL].min()), int(df[TIME_COL].max()), validation_weeks, holdout_weeks
+    )
+    parts = {
+        name: df[df[TIME_COL].between(*bounds)]
+        for name, bounds in (
+            ("train", weeks.train),
+            ("validation", weeks.validation),
+            ("holdout", weeks.holdout),
+        )
+    }
+    return parts, weeks
