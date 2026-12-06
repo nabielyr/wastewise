@@ -179,7 +179,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 ### Fase 5: Baseline models
 
 - [x] **5.1** Tulis `src/wastewise/models/evaluate.py` berisi metrik: MAE, RMSE, RMSLE, WAPE, dan bias (forecast − actual). → `feat: add forecast evaluation metrics`
-- [ ] **5.2** Test metrik dengan contoh angka yang dihitung manual. → `test: add unit tests for evaluation metrics`
+- [x] **5.2** Test metrik dengan contoh angka yang dihitung manual. → `test: add unit tests for evaluation metrics`
 - [ ] **5.3** Implementasi split berbasis waktu (train / validation / holdout 10 minggu terakhir). → `feat: add time-based train validation holdout split`
 - [ ] **5.4** Baseline naive: order minggu ini = order minggu lalu. → `feat: add naive last-week baseline`
 - [ ] **5.5** Baseline moving average 4 minggu dan seasonal naive (kalau relevan). → `feat: add moving average baselines`
