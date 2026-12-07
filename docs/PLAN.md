@@ -183,7 +183,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 - [x] **5.3** Implementasi split berbasis waktu (train / validation / holdout 10 minggu terakhir). → `feat: add time-based train validation holdout split`
 - [x] **5.4** Baseline naive: order minggu ini = order minggu lalu. → `feat: add naive last-week baseline`
 - [x] **5.5** Baseline moving average 4 minggu dan seasonal naive (kalau relevan). → `feat: add moving average baselines`
-- [ ] **5.6** Notebook `02_baselines.ipynb`: hasil baseline di validation dan holdout, simpan tabel hasil. → `docs: add baseline results notebook`
+- [x] **5.6** Notebook `02_baselines.ipynb`: hasil baseline di validation dan holdout, simpan tabel hasil. → `docs: add baseline results notebook`
 
 ### Fase 6: Model machine learning
 
