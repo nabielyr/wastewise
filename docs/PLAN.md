@@ -189,7 +189,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 
 - [x] **6.1** Tulis `src/wastewise/models/train.py`: training LightGBM dengan target `log1p(num_orders)`. → `feat: add lightgbm training pipeline`
 - [x] **6.2** Simpan model dan metadata (fitur, parameter, metrik, tanggal) ke `models/`. → `feat: persist trained model with metadata`
-- [ ] **6.3** Time-series cross validation (expanding window, beberapa fold). → `feat: add time series cross validation`
+- [x] **6.3** Time-series cross validation (expanding window, beberapa fold). → `feat: add time series cross validation`
 - [ ] **6.4** Hyperparameter tuning sederhana (random search atau Optuna kalau mau ditambahkan) dengan budget terbatas. → `feat: add hyperparameter search`
 - [ ] **6.5** Bandingkan dengan satu model lain (misalnya Ridge regression atau RandomForest) sebagai pembanding. → `feat: add alternative model for comparison`
 - [ ] **6.6** Tulis `src/wastewise/models/predict.py`: hasilkan prediksi untuk periode holdout. → `feat: add prediction module`

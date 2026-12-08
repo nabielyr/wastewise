@@ -146,3 +146,34 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def cross_validate(
+    df: pd.DataFrame,
+    folds: list[tuple[tuple[int, int], tuple[int, int]]],
+    params: dict | None = None,
+    num_boost_round: int = 300,
+) -> pd.DataFrame:
+    """Expanding-window CV with a fixed number of rounds (no early stopping on the fold itself).
+
+    Returns one row per fold with LightGBM metrics and, for reference, the naive baseline's WAPE
+    on the same fold. ``df`` must contain the baseline column ``fc_naive``.
+    """
+    from wastewise.models.evaluate import evaluate, wape
+
+    rows = []
+    for (train_lo, train_hi), (val_lo, val_hi) in folds:
+        train_part = df[df["week"].between(train_lo, train_hi)]
+        val_part = df[df["week"].between(val_lo, val_hi)]
+        model = train_lightgbm(train_part, params=params, num_boost_round=num_boost_round)
+        scores = evaluate(val_part[TARGET_COL], predict_orders(model, val_part))
+        rows.append(
+            {
+                "fold": f"{val_lo}-{val_hi}",
+                "train_rows": len(train_part),
+                "val_rows": len(val_part),
+                **scores,
+                "naive_WAPE": wape(val_part[TARGET_COL], val_part["fc_naive"]),
+            }
+        )
+    return pd.DataFrame(rows).set_index("fold")

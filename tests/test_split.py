@@ -25,3 +25,18 @@ def test_time_split_partitions_rows_without_overlap():
 def test_too_few_weeks_raises():
     with pytest.raises(ValueError, match="not enough weeks"):
         split_weeks(1, 15, validation_weeks=10, holdout_weeks=5)
+
+
+def test_expanding_folds_cover_last_weeks_without_overlap():
+    from wastewise.models.split import expanding_folds
+
+    folds = expanding_folds(135, n_folds=4, fold_weeks=10)
+    assert [val for _, val in folds] == [(96, 105), (106, 115), (116, 125), (126, 135)]
+    assert all(train == (1, val[0] - 1) for train, val in folds)
+
+
+def test_expanding_folds_require_enough_training_weeks():
+    from wastewise.models.split import expanding_folds
+
+    with pytest.raises(ValueError, match="fewer than"):
+        expanding_folds(60, n_folds=2, fold_weeks=10, min_train_weeks=52)

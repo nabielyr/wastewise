@@ -67,3 +67,22 @@ def time_split(
         )
     }
     return parts, weeks
+
+
+def expanding_folds(
+    last_week: int, n_folds: int = 4, fold_weeks: int = 10, min_train_weeks: int = 52
+) -> list[tuple[tuple[int, int], tuple[int, int]]]:
+    """Expanding-window folds ending at ``last_week``: [((train_lo, train_hi), (val_lo, val_hi))].
+
+    Each fold validates on ``fold_weeks`` consecutive weeks and trains on every week before them.
+    Folds are ordered from oldest to newest. Use ``last_week`` = end of the validation window so
+    the holdout is never touched.
+    """
+    folds = []
+    for i in range(n_folds, 0, -1):
+        val_hi = last_week - (i - 1) * fold_weeks
+        val_lo = val_hi - fold_weeks + 1
+        if val_lo - 1 < min_train_weeks:
+            raise ValueError(f"fold {val_lo}-{val_hi} leaves fewer than {min_train_weeks} weeks")
+        folds.append(((1, val_lo - 1), (val_lo, val_hi)))
+    return folds
