@@ -9,11 +9,15 @@ Usage:
 
 from __future__ import annotations
 
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from wastewise.config import RANDOM_SEED, TARGET_COL
+from wastewise.config import MODELS_DIR, RANDOM_SEED, TARGET_COL
 from wastewise.features.build import categorical_feature_names, feature_columns
 
 DEFAULT_PARAMS: dict = {
@@ -83,6 +87,38 @@ def predict_orders(model: lgb.Booster, df: pd.DataFrame) -> np.ndarray:
     return np.clip(np.expm1(log_pred), 0, None)
 
 
+def save_model(
+    model: lgb.Booster, metadata: dict, model_dir: Path = MODELS_DIR, name: str = "lgbm"
+) -> Path:
+    """Write the booster as text plus a JSON metadata file; return the model path."""
+    model_dir = Path(model_dir)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    model_path = model_dir / f"{name}_model.txt"
+    model.save_model(str(model_path), num_iteration=model.best_iteration or None)
+    meta = {
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "model_file": model_path.name,
+        "best_iteration": model.best_iteration,
+        "num_trees": model.num_trees(),
+        "features": model.feature_name(),
+        **metadata,
+    }
+    (model_dir / f"{name}_metadata.json").write_text(
+        json.dumps(meta, indent=2, default=str), encoding="utf-8"
+    )
+    return model_path
+
+
+def load_model(model_dir: Path = MODELS_DIR, name: str = "lgbm") -> tuple[lgb.Booster, dict]:
+    """Load a booster and its metadata saved by ``save_model``."""
+    model_dir = Path(model_dir)
+    model_path = model_dir / f"{name}_model.txt"
+    if not model_path.is_file():
+        raise FileNotFoundError(f"{model_path} not found. Run `make train` first.")
+    meta = json.loads((model_dir / f"{name}_metadata.json").read_text(encoding="utf-8"))
+    return lgb.Booster(model_file=str(model_path)), meta
+
+
 def main() -> None:
     from wastewise.features.build import load_features
     from wastewise.models.evaluate import evaluate
@@ -94,6 +130,18 @@ def main() -> None:
     print(f"best iteration: {model.best_iteration}")
     scores = evaluate(parts["validation"][TARGET_COL], predict_orders(model, parts["validation"]))
     print("validation:", {k: round(v, 4) for k, v in scores.items()})
+
+    path = save_model(
+        model,
+        {
+            "params": {**DEFAULT_PARAMS},
+            "target": f"log1p({TARGET_COL})",
+            "train_weeks": weeks.train,
+            "validation_weeks": weeks.validation,
+            "validation_metrics": scores,
+        },
+    )
+    print(f"saved model to {path}")
 
 
 if __name__ == "__main__":
