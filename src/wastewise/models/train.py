@@ -123,10 +123,14 @@ def main() -> None:
     from wastewise.features.build import load_features
     from wastewise.models.evaluate import evaluate
     from wastewise.models.split import time_split
+    from wastewise.models.tune import load_best_params
 
     parts, weeks = time_split(load_features())
     print(weeks.describe())
-    model = train_lightgbm(parts["train"], parts["validation"])
+    tuned = load_best_params()
+    params = tuned[0] if tuned else {}
+    print(f"params: {'tuned (reports/best_params.json)' if tuned else 'defaults'} {params}")
+    model = train_lightgbm(parts["train"], parts["validation"], params=params)
     print(f"best iteration: {model.best_iteration}")
     scores = evaluate(parts["validation"][TARGET_COL], predict_orders(model, parts["validation"]))
     print("validation:", {k: round(v, 4) for k, v in scores.items()})
@@ -134,7 +138,7 @@ def main() -> None:
     path = save_model(
         model,
         {
-            "params": {**DEFAULT_PARAMS},
+            "params": {**DEFAULT_PARAMS, **params},
             "target": f"log1p({TARGET_COL})",
             "train_weeks": weeks.train,
             "validation_weeks": weeks.validation,

@@ -69,3 +69,10 @@ so later phases (and the README) can point back here.
   - **Lags by week number**: a lag of k means "orders in week t-k of the same series", looked up by week, so gaps produce NaN instead of borrowing an older week.
 - Reason: A 1-week horizon is the natural planning cycle for weekly orders and keeps the waste simulation simple (prepare once per week). Random row splits would leak future demand through lag features and overstate accuracy. 10 holdout weeks give 32,821 evaluation rows from 3,547 active series (validation: 32,820 rows; train: 390,907 rows), enough for stable segment-level metrics.
 - Alternatives considered: Multi-week horizons (more realistic for ingredient procurement, left as future work because lags would need recursive forecasting); a single random split (leaks); a holdout of 52 weeks (would remove a third of the training history).
+
+### D-008: LightGBM hyperparameters from a budgeted random search
+- Date: 2026-12-09
+- Phase / step: 6.4
+- Decision: Use `learning_rate=0.03, num_leaves=127, min_data_in_leaf=20, feature_fraction=0.6, lambda_l2=1.0` (stored in `reports/best_params.json`). In final training the number of rounds comes from early stopping on validation (max 2000); in CV it was fixed at 600.
+- Reason: 12 random configurations were scored by mean WAPE over 4 expanding-window folds (validation weeks 96-105, 106-115, 116-125, 126-135; holdout untouched). The best reached CV WAPE 0.2866 vs 0.2927 for the starting parameters with 300 rounds. The top five configurations lie within 0.004 of each other, well inside the fold-to-fold standard deviation (about 0.023), so the gain is modest and the model is not very sensitive to these settings. All configurations under-forecast on average (CV bias -8% to -10%).
+- Alternatives considered: Optuna or a larger grid (the spread between configurations suggests little to gain for the extra compute; can be added later).
