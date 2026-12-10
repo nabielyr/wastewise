@@ -194,7 +194,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 - [x] **6.5** Bandingkan dengan satu model lain (misalnya Ridge regression atau RandomForest) sebagai pembanding. → `feat: add alternative model for comparison`
 - [x] **6.6** Tulis `src/wastewise/models/predict.py`: hasilkan prediksi untuk periode holdout. → `feat: add prediction module`
 - [x] **6.7** Test pipeline end-to-end training + predict di data mini. → `test: add end-to-end training test on fixture data`
-- [ ] **6.8** Notebook `03_modeling.ipynb`: tabel perbandingan semua model vs baseline. → `docs: add model comparison notebook`
+- [x] **6.8** Notebook `03_modeling.ipynb`: tabel perbandingan semua model vs baseline. → `docs: add model comparison notebook`
 
 ### Fase 7: Evaluasi mendalam & explainability
 
