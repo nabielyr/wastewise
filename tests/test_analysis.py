@@ -47,3 +47,15 @@ def test_volume_segment_uses_history_only():
     preds = pd.DataFrame({"center_id": [1, 4, 5], "meal_id": [1, 1, 1], "num_orders": [999, 1, 50]})
     out = add_volume_segment(preds, history)
     assert out["volume"].tolist() == ["low", "high", "new"]
+
+
+def test_feature_importance_shares_sum_to_one(feature_panel):
+    from wastewise.models.analysis import feature_importance, importance_by_group
+    from wastewise.models.train import train_lightgbm
+
+    params = {"num_leaves": 7, "min_data_in_leaf": 5, "num_threads": 1}
+    model = train_lightgbm(feature_panel, params=params, num_boost_round=20)
+    table = feature_importance(model)
+    assert table["gain_share"].sum() == pytest.approx(1.0)
+    assert table["gain"].is_monotonic_decreasing
+    assert importance_by_group(table).sum() == pytest.approx(1.0)

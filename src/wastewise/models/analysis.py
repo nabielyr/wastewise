@@ -99,3 +99,41 @@ def volume_errors(
     shares = long.drop_duplicates("volume").set_index("volume")[["rows", "volume_share"]]
     order = [label for label in (*VOLUME_LABELS, "new") if label in wide.index]
     return wide.join(shares).loc[order]
+
+
+def feature_importance(model) -> pd.DataFrame:
+    """LightGBM gain and split importance per feature, with gain share and cumulative share."""
+    table = pd.DataFrame(
+        {
+            "feature": model.feature_name(),
+            "gain": model.feature_importance(importance_type="gain"),
+            "splits": model.feature_importance(importance_type="split"),
+        }
+    ).sort_values("gain", ascending=False)
+    table["gain_share"] = table["gain"] / table["gain"].sum()
+    table["cumulative_share"] = table["gain_share"].cumsum()
+    return table.reset_index(drop=True)
+
+
+FEATURE_GROUPS = {
+    "own lags": ("orders_lag", "weeks_since"),
+    "own rolling stats": ("orders_roll",),
+    "network aggregates": ("meal_mean", "center_mean", "category_mean"),
+    "price and discount": ("checkout_price", "base_price", "discount", "price_"),
+    "promotion": ("emailer", "homepage", "promo_"),
+    "identity and location": ("_cat", "center_type", "category", "cuisine", "op_area"),
+    "time": ("week_", "trend", "series_"),
+}
+
+
+def importance_by_group(importance: pd.DataFrame) -> pd.Series:
+    """Sum of gain share per feature group (first matching group wins)."""
+
+    def group_of(name: str) -> str:
+        for group, patterns in FEATURE_GROUPS.items():
+            if any(p in name for p in patterns):
+                return group
+        return "other"
+
+    groups = importance["feature"].map(group_of)
+    return importance.groupby(groups)["gain_share"].sum().sort_values(ascending=False)

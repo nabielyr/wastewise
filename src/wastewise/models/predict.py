@@ -18,7 +18,7 @@ import pandas as pd
 from wastewise.config import PROCESSED_DATA_DIR, TARGET_COL
 from wastewise.models.alternative import predict_ridge, train_ridge
 from wastewise.models.baselines import BASELINES, add_baseline_forecasts
-from wastewise.models.split import SplitWeeks, time_split
+from wastewise.models.split import time_split
 from wastewise.models.train import predict_orders, train_lightgbm
 
 PREDICTIONS_FILE = "holdout_predictions.parquet"
@@ -43,11 +43,15 @@ def select_rounds(parts: dict[str, pd.DataFrame], params: dict) -> int:
 
 
 def predict_holdout(
-    features: pd.DataFrame, params: dict | None = None, rounds: int | None = None
-) -> tuple[pd.DataFrame, SplitWeeks, int]:
+    features: pd.DataFrame,
+    params: dict | None = None,
+    rounds: int | None = None,
+    return_model: bool = False,
+):
     """Refit final models on weeks before the holdout and return holdout forecasts.
 
-    Returns (predictions, split weeks, LightGBM rounds used).
+    Returns (predictions, split weeks, LightGBM rounds used), plus the refit LightGBM booster
+    when ``return_model`` is True.
     """
     with_baselines = add_baseline_forecasts(features)
     parts, weeks = time_split(with_baselines)
@@ -62,7 +66,8 @@ def predict_holdout(
     out = holdout[ID_COLS + [TARGET_COL] + [f"fc_{name}" for name in BASELINES]].copy()
     out["fc_ridge"] = predict_ridge(ridge, holdout)
     out["fc_lgbm"] = predict_orders(lgbm, holdout)
-    return out.reset_index(drop=True), weeks, rounds
+    result = (out.reset_index(drop=True), weeks, rounds)
+    return (*result, lgbm) if return_model else result
 
 
 def load_predictions(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
@@ -76,10 +81,17 @@ def load_predictions(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
 def main() -> None:
     from wastewise.features.build import load_features
     from wastewise.models.evaluate import evaluate
+    from wastewise.models.train import save_model
     from wastewise.models.tune import load_best_params
 
     tuned = load_best_params()
-    predictions, weeks, rounds = predict_holdout(load_features(), tuned[0] if tuned else None)
+    params = tuned[0] if tuned else None
+    predictions, weeks, rounds, lgbm = predict_holdout(load_features(), params, return_model=True)
+    save_model(
+        lgbm,
+        {"params": params, "fit_weeks": (weeks.train[0], weeks.validation[1]), "rounds": rounds},
+        name="lgbm_final",
+    )
     out_path = PROCESSED_DATA_DIR / PREDICTIONS_FILE
     predictions.to_parquet(out_path, index=False)
     print(f"{weeks.describe()}; LightGBM refit with {rounds} rounds")
