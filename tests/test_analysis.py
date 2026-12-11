@@ -32,3 +32,18 @@ def test_compare_segments_picks_best_and_improvement(predictions):
     assert wide.loc["B", "best_model"] == "naive"
     assert wide.loc["A", "lgbm_vs_naive_%"] == pytest.approx(100 * (1 - (10 / 200) / (40 / 200)))
     assert list(wide.index) == ["A", "B"]  # sorted by volume
+
+
+def test_volume_segment_uses_history_only():
+    from wastewise.models.analysis import add_volume_segment
+
+    history = pd.DataFrame(
+        {
+            "center_id": [1, 2, 3, 4],
+            "meal_id": [1, 1, 1, 1],
+            "num_orders": [10, 20, 300, 400],
+        }
+    )
+    preds = pd.DataFrame({"center_id": [1, 4, 5], "meal_id": [1, 1, 1], "num_orders": [999, 1, 50]})
+    out = add_volume_segment(preds, history)
+    assert out["volume"].tolist() == ["low", "high", "new"]

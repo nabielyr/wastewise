@@ -61,3 +61,41 @@ def all_segment_tables(
 ) -> dict[str, pd.DataFrame]:
     """``compare_segments`` for every dimension in ``SEGMENTS``."""
     return {by: compare_segments(predictions, by, metric, models) for by in SEGMENTS}
+
+
+VOLUME_LABELS = ("low", "mid-low", "mid-high", "high")
+
+
+def add_volume_segment(
+    predictions: pd.DataFrame,
+    history: pd.DataFrame,
+    labels: tuple[str, ...] = VOLUME_LABELS,
+) -> pd.DataFrame:
+    """Add ``volume``: quantile bucket of each series' mean weekly orders in ``history``.
+
+    ``history`` should only contain weeks before the forecast window (known at forecast time).
+    Series without history get the label "new".
+    """
+    keys = ["center_id", "meal_id"]
+    level = history.groupby(keys, observed=True)[TARGET_COL].mean().rename("history_mean")
+    buckets = pd.qcut(level, len(labels), labels=list(labels))
+    out = predictions.merge(
+        pd.DataFrame({"history_mean": level, "volume": buckets}).reset_index(), on=keys, how="left"
+    )
+    out["volume"] = out["volume"].cat.add_categories(["new"]).fillna("new")
+    return out
+
+
+def volume_errors(
+    predictions: pd.DataFrame,
+    history: pd.DataFrame,
+    models: tuple[str, ...] = DEFAULT_MODELS,
+) -> pd.DataFrame:
+    """WAPE and bias_pct per volume bucket and model, plus each bucket's volume share."""
+    segmented = add_volume_segment(predictions, history)
+    long = segment_errors(segmented, "volume", models)
+    wide = long.pivot(index="volume", columns="model", values=["WAPE", "bias_pct"])
+    wide.columns = [f"{model}_{metric}" for metric, model in wide.columns]
+    shares = long.drop_duplicates("volume").set_index("volume")[["rows", "volume_share"]]
+    order = [label for label in (*VOLUME_LABELS, "new") if label in wide.index]
+    return wide.join(shares).loc[order]

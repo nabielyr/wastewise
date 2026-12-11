@@ -199,7 +199,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 ### Fase 7: Evaluasi mendalam & explainability
 
 - [x] **7.1** Analisis error per kategori menu, center type, dan region. → `feat: add segmented error analysis`
-- [ ] **7.2** Analisis error untuk series ber-volume rendah vs tinggi. → `feat: add error analysis by demand volume`
+- [x] **7.2** Analisis error untuk series ber-volume rendah vs tinggi. → `feat: add error analysis by demand volume`
 - [ ] **7.3** Feature importance (gain) dari LightGBM. → `feat: add feature importance extraction`
 - [ ] **7.4** SHAP summary dan contoh penjelasan untuk beberapa prediksi. → `feat: add shap explanations`
 - [ ] **7.5** Notebook `04_evaluation.ipynb` dengan semua analisis di atas dan kesimpulan. → `docs: add evaluation and explainability notebook`
