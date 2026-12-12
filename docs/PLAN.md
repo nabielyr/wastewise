@@ -202,7 +202,7 @@ Semua fitur dibuat di `src/wastewise/features/build.py`. **Hindari data leakage*
 - [x] **7.2** Analisis error untuk series ber-volume rendah vs tinggi. → `feat: add error analysis by demand volume`
 - [x] **7.3** Feature importance (gain) dari LightGBM. → `feat: add feature importance extraction`
 - [x] **7.4** SHAP summary dan contoh penjelasan untuk beberapa prediksi. → `feat: add shap explanations`
-- [ ] **7.5** Notebook `04_evaluation.ipynb` dengan semua analisis di atas dan kesimpulan. → `docs: add evaluation and explainability notebook`
+- [x] **7.5** Notebook `04_evaluation.ipynb` dengan semua analisis di atas dan kesimpulan. → `docs: add evaluation and explainability notebook`
 - [ ] **7.6** Tulis bagian model dan evaluasi di `docs/methodology.md`. → `docs: document modeling methodology`
 
 ### Fase 8: Simulasi food waste

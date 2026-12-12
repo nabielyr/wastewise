@@ -65,6 +65,10 @@ select = [
     "SIM", # flake8-simplify
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# long print/f-string lines in analysis notebooks are fine; src/ keeps the strict limit
+"*.ipynb" = ["E501"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["wastewise"]
 
