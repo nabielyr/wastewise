@@ -59,3 +59,23 @@ def test_feature_importance_shares_sum_to_one(feature_panel):
     assert table["gain_share"].sum() == pytest.approx(1.0)
     assert table["gain"].is_monotonic_decreasing
     assert importance_by_group(table).sum() == pytest.approx(1.0)
+
+
+def test_shap_contributions_reconstruct_prediction(feature_panel):
+    import numpy as np
+
+    from wastewise.models.analysis import explain_row, shap_summary, shap_values
+    from wastewise.models.train import predict_orders, train_lightgbm
+
+    params = {"num_leaves": 7, "min_data_in_leaf": 5, "num_threads": 1}
+    model = train_lightgbm(feature_panel, params=params, num_boost_round=20)
+    contrib, base, rows = shap_values(model, feature_panel, sample=50, seed=0)
+    recon = np.expm1(base + contrib.sum(axis=1)).to_numpy()
+    np.testing.assert_allclose(recon, predict_orders(model, rows), rtol=1e-6)
+
+    summary = shap_summary(contrib)
+    assert summary["share"].sum() == pytest.approx(1.0)
+    first = rows.index[0]
+    table = explain_row(contrib, rows, base, first, top=3)
+    assert len(table) == 3
+    assert table.attrs["prediction"] == pytest.approx(recon[0], rel=1e-6)

@@ -6,6 +6,7 @@ column per model). Every function returns a tidy DataFrame for notebooks and the
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from wastewise.config import TARGET_COL
@@ -137,3 +138,46 @@ def importance_by_group(importance: pd.DataFrame) -> pd.Series:
 
     groups = importance["feature"].map(group_of)
     return importance.groupby(groups)["gain_share"].sum().sort_values(ascending=False)
+
+
+def shap_values(model, df: pd.DataFrame, sample: int | None = 5000, seed: int = 42):
+    """Exact TreeSHAP contributions from LightGBM (``pred_contrib``), on the log1p scale.
+
+    Returns (contributions DataFrame with one column per feature, base value, sampled rows).
+    For every row, base value + sum of contributions = the model's log1p prediction.
+    """
+    rows = df.sample(min(sample, len(df)), random_state=seed) if sample else df
+    features = model.feature_name()
+    raw = model.predict(rows[features], pred_contrib=True)
+    contrib = pd.DataFrame(raw[:, :-1], columns=features, index=rows.index)
+    base_value = float(raw[0, -1])
+    return contrib, base_value, rows
+
+
+def shap_summary(contrib: pd.DataFrame) -> pd.DataFrame:
+    """Mean |SHAP| per feature (log1p scale), with share of the total, sorted descending."""
+    mean_abs = contrib.abs().mean().sort_values(ascending=False)
+    return pd.DataFrame({"mean_abs_shap": mean_abs, "share": mean_abs / mean_abs.sum()})
+
+
+def explain_row(
+    contrib: pd.DataFrame, rows: pd.DataFrame, base_value: float, index, top: int = 6
+) -> pd.DataFrame:
+    """Top contributions for one row, with the feature value and the effect as a multiplier.
+
+    On the log1p scale contributions add up; ``multiplier`` = exp(contribution) shows roughly
+    how much each feature scales the forecast (e.g. 1.30 = about +30%).
+    """
+    row = contrib.loc[index]
+    order = row.abs().sort_values(ascending=False).index[:top]
+    table = pd.DataFrame(
+        {
+            "value": [rows.loc[index, f] for f in order],
+            "shap_log": row[order].to_numpy(),
+        },
+        index=order,
+    )
+    table["multiplier"] = np.exp(table["shap_log"])
+    table.attrs["prediction"] = float(np.expm1(base_value + row.sum()))
+    table.attrs["baseline"] = float(np.expm1(base_value))
+    return table
