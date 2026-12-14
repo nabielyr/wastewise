@@ -215,7 +215,7 @@ Bandingkan beberapa kebijakan: naive, moving average, forecast ML, dan forecast 
 
 - [x] **8.1** Tulis `src/wastewise/simulation/inventory.py`: fungsi simulasi untuk satu kebijakan stok. → `feat: add inventory policy simulation`
 - [x] **8.2** Test simulasi dengan kasus kecil yang hasilnya bisa dihitung manual. → `test: add tests for inventory simulation`
-- [ ] **8.3** Tulis `src/wastewise/simulation/costs.py`: konversi waste ke estimasi biaya dan berat dengan asumsi yang bisa diatur (rasio biaya bahan terhadap harga, berat per porsi). Default asumsi dicatat di `decisions.md`. → `feat: add configurable waste cost estimation`
+- [x] **8.3** Tulis `src/wastewise/simulation/costs.py`: konversi waste ke estimasi biaya dan berat dengan asumsi yang bisa diatur (rasio biaya bahan terhadap harga, berat per porsi). Default asumsi dicatat di `decisions.md`. → `feat: add configurable waste cost estimation`
 - [ ] **8.4** Hitung metrik simulasi: total waste, waste rate (%), stockout rate (%), service level (fill rate). → `feat: add simulation kpis`
 - [ ] **8.5** Bandingkan semua kebijakan di periode holdout. → `feat: compare stocking policies on holdout`
 - [ ] **8.6** Buat kurva trade-off waste vs stockout untuk berbagai nilai buffer. → `feat: add waste stockout tradeoff curve`

@@ -76,3 +76,11 @@ so later phases (and the README) can point back here.
 - Decision: Use `learning_rate=0.03, num_leaves=127, min_data_in_leaf=20, feature_fraction=0.6, lambda_l2=1.0` (stored in `reports/best_params.json`). In final training the number of rounds comes from early stopping on validation (max 2000); in CV it was fixed at 600.
 - Reason: 12 random configurations were scored by mean WAPE over 4 expanding-window folds (validation weeks 96-105, 106-115, 116-125, 126-135; holdout untouched). The best reached CV WAPE 0.2866 vs 0.2927 for the starting parameters with 300 rounds. The top five configurations lie within 0.004 of each other, well inside the fold-to-fold standard deviation (about 0.023), so the gain is modest and the model is not very sensitive to these settings. All configurations under-forecast on average (CV bias -8% to -10%).
 - Alternatives considered: Optuna or a larger grid (the spread between configurations suggests little to gain for the extra compute; can be added later).
+
+### D-009: Default waste cost assumptions
+- Date: 2026-12-14
+- Phase / step: 8.3
+- Decision: Value one wasted portion at `checkout_price x 0.35` (ingredient cost ratio) and weigh it at 0.4 kg. Keep money in the dataset's "price units" (`price_to_currency = 1.0`). All three are parameters of `CostAssumptions` and are exposed in the dashboard.
+- Reason: The data has no cost, weight or currency information. A food cost of roughly 28% to 35% of the menu price is a common restaurant rule of thumb; 0.35 is the conservative end. 0.4 kg is a typical single meal portion. Labelling money as price units avoids a false claim that values are in Rupiah or any other currency.
+- Alternatives considered: Using the full checkout price as cost (overstates waste, because the price includes margin, taxes and delivery); reporting only portions (less tangible for the business case).
+- Caveat: `num_orders` appears to be rescaled (steps of about 13.4), so one simulated "portion" is one unit of the rescaled data, not necessarily one real meal.
