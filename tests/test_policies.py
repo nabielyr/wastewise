@@ -32,3 +32,12 @@ def test_per_policy_buffers(predictions):
     )
     assert table.loc["b", "buffer"] == 0.5
     assert table.loc["b", "stock"] == 165 + 150
+
+
+def test_tradeoff_curve_is_monotonic_in_buffer(predictions):
+    from wastewise.simulation.policies import tradeoff_curve
+
+    curve = tradeoff_curve(predictions, {"b": "fc_b"}, buffers=(-0.2, 0.0, 0.2, 0.4))
+    assert len(curve) == 4
+    assert curve["waste"].is_monotonic_increasing
+    assert curve["stockout"].is_monotonic_decreasing

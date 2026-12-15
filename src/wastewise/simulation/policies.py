@@ -6,6 +6,7 @@ which buffer, so differences in waste and stockouts come from forecast quality a
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from wastewise.simulation.costs import DEFAULT_ASSUMPTIONS, CostAssumptions
@@ -46,3 +47,26 @@ def compare_policies(
         if "waste_cost" in table:
             table["waste_cost_change_%"] = 100 * (table["waste_cost"] / ref["waste_cost"] - 1)
     return table
+
+
+DEFAULT_BUFFERS = tuple(round(b, 2) for b in np.arange(-0.3, 1.01, 0.05))
+
+
+def tradeoff_curve(
+    predictions: pd.DataFrame,
+    policies: dict[str, str] | None = None,
+    buffers: tuple[float, ...] = DEFAULT_BUFFERS,
+    assumptions: CostAssumptions | None = None,
+) -> pd.DataFrame:
+    """KPIs for every (policy, buffer) pair, long format, for waste-vs-stockout curves.
+
+    For a fixed forecast, a larger buffer always means more waste and fewer stockouts; a better
+    forecast shifts the whole curve towards the origin (less of both).
+    """
+    policies = policies or POLICIES
+    rows = []
+    for name, col in policies.items():
+        for buffer in buffers:
+            sim = simulate_policy(predictions, col, buffer)
+            rows.append({"policy": name, "buffer": buffer, **simulation_kpis(sim, assumptions)})
+    return pd.DataFrame(rows)
