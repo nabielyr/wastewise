@@ -9,7 +9,7 @@ else
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help venv install lint format test data interim clean-data features train predict
+.PHONY: help venv install lint format test data interim clean-data features train predict app-data
 
 help:
 	@echo Targets:
@@ -23,6 +23,7 @@ help:
 	@echo   features  build model features into data/processed/features.parquet
 	@echo   train    train LightGBM and save it with metadata to models/
 	@echo   predict  refit final models and write holdout predictions
+	@echo   app-data  export small dashboard artifacts into data/app
 
 venv:
 	$(SYS_PY) -m venv .venv
@@ -60,3 +61,6 @@ train:
 
 predict:
 	$(PY) -m wastewise.models.predict
+
+app-data:
+	$(PY) -m wastewise.export

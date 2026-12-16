@@ -1,0 +1,48 @@
+{
+  "holdout_weeks": "136-145",
+  "wape": {
+    "naive": 0.348067,
+    "ma4": 0.359478,
+    "ma12": 0.381931,
+    "seasonal_naive": 0.533834,
+    "ridge": 0.270081,
+    "lgbm": 0.276228
+  },
+  "rmsle": {
+    "naive": 0.670752,
+    "ma4": 0.62697,
+    "ma12": 0.624122,
+    "seasonal_naive": 0.803521,
+    "ridge": 0.482198,
+    "lgbm": 0.469424
+  },
+  "wape_improvement_vs_naive": {
+    "lgbm": 0.20639417123714698,
+    "ridge": 0.22405456420746583
+  },
+  "equal_service_fill_rate": 0.950094,
+  "waste_cut_vs_naive": {
+    "naive": -0.0,
+    "moving average (4w)": 0.17282956,
+    "ridge": 0.57793779,
+    "lightgbm": 0.59807526
+  },
+  "waste_portions": {
+    "naive": 5819398.0,
+    "moving average (4w)": 4813634.0,
+    "ridge": 2456148.0,
+    "lightgbm": 2338960.0
+  },
+  "waste_cost": {
+    "naive": 620372057.0355,
+    "moving average (4w)": 528769201.8805,
+    "ridge": 252789785.15,
+    "lightgbm": 249765732.4085
+  },
+  "buffer": {
+    "naive": 0.704,
+    "moving average (4w)": 0.528,
+    "ridge": 0.3331,
+    "lightgbm": 0.4194
+  }
+}
