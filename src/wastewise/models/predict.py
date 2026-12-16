@@ -22,6 +22,7 @@ from wastewise.models.split import time_split
 from wastewise.models.train import predict_orders, train_lightgbm
 
 PREDICTIONS_FILE = "holdout_predictions.parquet"
+VALIDATION_PREDICTIONS_FILE = "validation_predictions.parquet"
 ID_COLS = [
     "week",
     "center_id",
@@ -70,6 +71,34 @@ def predict_holdout(
     return (*result, lgbm) if return_model else result
 
 
+def predict_validation(
+    features: pd.DataFrame, params: dict | None = None, rounds: int | None = None
+) -> pd.DataFrame:
+    """Forecasts for the validation weeks from models trained on the training weeks only.
+
+    Used to choose stocking buffers without looking at the holdout.
+    """
+    with_baselines = add_baseline_forecasts(features)
+    parts, _ = time_split(with_baselines)
+    params = params or {}
+    rounds = rounds or select_rounds(parts, params)
+    lgbm = train_lightgbm(parts["train"], params=params, num_boost_round=rounds)
+    ridge = train_ridge(parts["train"])
+    val = parts["validation"]
+    out = val[ID_COLS + [TARGET_COL] + [f"fc_{name}" for name in BASELINES]].copy()
+    out["fc_ridge"] = predict_ridge(ridge, val)
+    out["fc_lgbm"] = predict_orders(lgbm, val)
+    return out.reset_index(drop=True)
+
+
+def load_validation_predictions(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
+    """Read validation predictions written by ``main``."""
+    path = Path(processed_dir) / VALIDATION_PREDICTIONS_FILE
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} not found. Run `make predict` first.")
+    return pd.read_parquet(path)
+
+
 def load_predictions(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
     """Read holdout predictions written by ``main``."""
     path = Path(processed_dir) / PREDICTIONS_FILE
@@ -94,6 +123,9 @@ def main() -> None:
     )
     out_path = PROCESSED_DATA_DIR / PREDICTIONS_FILE
     predictions.to_parquet(out_path, index=False)
+    predict_validation(load_features(), params, rounds).to_parquet(
+        PROCESSED_DATA_DIR / VALIDATION_PREDICTIONS_FILE, index=False
+    )
     print(f"{weeks.describe()}; LightGBM refit with {rounds} rounds")
     print(f"Wrote {len(predictions):,} holdout predictions to {out_path}")
     for col in FORECAST_COLS:

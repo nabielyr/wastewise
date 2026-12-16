@@ -84,3 +84,11 @@ so later phases (and the README) can point back here.
 - Reason: The data has no cost, weight or currency information. A food cost of roughly 28% to 35% of the menu price is a common restaurant rule of thumb; 0.35 is the conservative end. 0.4 kg is a typical single meal portion. Labelling money as price units avoids a false claim that values are in Rupiah or any other currency.
 - Alternatives considered: Using the full checkout price as cost (overstates waste, because the price includes margin, taxes and delivery); reporting only portions (less tangible for the business case).
 - Caveat: `num_orders` appears to be rescaled (steps of about 13.4), so one simulated "portion" is one unit of the rescaled data, not necessarily one real meal.
+
+### D-010: Comparing stocking policies at equal service level
+- Date: 2026-12-16
+- Phase / step: 8.7
+- Decision: The headline waste comparison uses a target **fill rate of 95%** (share of demand served). Each policy's buffer (`stock = forecast x (1 + buffer)`) is found by bisection. Two versions are reported: (1) **validation-tuned**: buffer chosen on weeks 126-135 with models trained on weeks 1-125, then applied unchanged to the holdout (honest out-of-sample); (2) **equal-service reference**: buffer chosen on the holdout itself so every policy hits exactly the same fill rate (isolates forecast accuracy, but in-sample).
+- Reason: At buffer 0 an under-forecasting model looks great on waste only because it stocks out more, so buffer-0 comparisons mix accuracy and bias. Fixing the service level makes the policies comparable. The validation-tuned version shows what a business would actually get, including the risk that a buffer learned on one period over- or under-shoots on the next; the reference version shows the pure accuracy effect.
+- Observed: validation-tuned buffers did not transfer evenly (for a 90% target, holdout fill rate was 95.6% for naive but 92.2% for LightGBM), because the validation weeks were harder for the naive forecast. At exactly 95% fill rate on the holdout, LightGBM wastes 59.8% and Ridge 57.8% less than naive.
+- Alternatives considered: Cycle service level (share of weeks without any stockout) as the target (supported by `buffer_for_target(metric=...)`, but fill rate is closer to "customers served"); per-series buffers (more realistic, left for future work).

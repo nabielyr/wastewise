@@ -49,7 +49,7 @@ def compare_policies(
     return table
 
 
-DEFAULT_BUFFERS = tuple(round(b, 2) for b in np.arange(-0.3, 1.01, 0.05))
+DEFAULT_BUFFERS = tuple(round(b, 2) + 0.0 for b in np.arange(-0.3, 1.01, 0.05))
 
 
 def tradeoff_curve(
