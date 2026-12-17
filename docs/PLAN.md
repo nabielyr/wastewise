@@ -227,7 +227,7 @@ Bandingkan beberapa kebijakan: naive, moving average, forecast ML, dan forecast 
 
 Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema custom di `.streamlit/config.toml`. Semua teks UI lewat file i18n supaya bisa ganti bahasa ID/EN.
 
-- [ ] **9.1** Setup aplikasi multipage (`app/Home.py`) dengan tema custom. → `feat(app): scaffold streamlit multipage app with custom theme`
+- [x] **9.1** Setup aplikasi multipage (`app/Home.py`) dengan tema custom. → `feat(app): scaffold streamlit multipage app with custom theme`
 - [ ] **9.2** Sistem i18n sederhana (`app/i18n/id.json`, `en.json`) dan toggle bahasa di sidebar. → `feat(app): add bilingual id/en support`
 - [ ] **9.3** Data loader dengan `st.cache_data` yang membaca `data/app/`. → `feat(app): add cached data loaders`
 - [ ] **9.4** Komponen reusable: KPI card, chart wrapper Plotly dengan style konsisten. → `feat(app): add reusable kpi and chart components`
