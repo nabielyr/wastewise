@@ -1,0 +1,14 @@
+{
+  "app.tagline": "Prediksi permintaan dan simulasi food waste untuk supply chain makanan.",
+  "app.footer": "Dibuat oleh Muhammad Nabiel Yandra. Data: Kaggle Food Demand Forecasting.",
+  "sidebar.language": "Bahasa",
+  "home.intro": "Order mingguan dari 3.597 kombinasi center dan menu diprediksi satu minggu ke depan, lalu setiap prediksi diubah menjadi keputusan stok untuk memperkirakan berapa banyak makanan yang terbuang.",
+  "home.simulated_note": "Waste di dashboard ini **disimulasikan** dari kebijakan stok, bukan diukur: dataset tidak punya kolom waste. Harga memakai unit harga dataset yang mata uangnya tidak diketahui.",
+  "home.pages_title": "Halaman",
+  "home.page.overview": "**Overview**: ringkasan hasil utama",
+  "home.page.demand": "**Demand Explorer**: permintaan mingguan per center, menu, kategori, dan region",
+  "home.page.forecast": "**Forecast**: aktual vs prediksi per series dan metrik model",
+  "home.page.simulator": "**Waste Simulator**: pilih forecast dan buffer, lihat waste, stockout, dan biaya",
+  "home.page.insights": "**Model Insights**: feature importance, SHAP, dan error per segmen",
+  "home.page.methodology": "**Metodologi**: data, metode, asumsi, dan keterbatasan"
+}

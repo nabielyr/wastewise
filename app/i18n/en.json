@@ -1,0 +1,14 @@
+{
+  "app.tagline": "Demand forecasting and food waste simulation for food supply chains.",
+  "app.footer": "Built by Muhammad Nabiel Yandra. Data: Kaggle Food Demand Forecasting.",
+  "sidebar.language": "Language",
+  "home.intro": "Weekly orders of 3,597 center-meal combinations are forecast one week ahead, and each forecast is turned into a stocking decision to estimate how much food would be wasted.",
+  "home.simulated_note": "Waste in this dashboard is **simulated** from a stocking policy, not measured: the dataset has no waste column. Prices are in the dataset's unknown price units.",
+  "home.pages_title": "Pages",
+  "home.page.overview": "**Overview**: headline results",
+  "home.page.demand": "**Demand Explorer**: weekly demand by center, meal, category and region",
+  "home.page.forecast": "**Forecast**: actual vs forecast per series and model metrics",
+  "home.page.simulator": "**Waste Simulator**: choose a forecast and a buffer, see waste, stockouts and cost",
+  "home.page.insights": "**Model Insights**: feature importance, SHAP and errors by segment",
+  "home.page.methodology": "**Methodology**: data, method, assumptions and limitations"
+}

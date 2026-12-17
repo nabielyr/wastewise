@@ -16,3 +16,11 @@ def test_home_renders_without_errors():
     at = run_page(APP_DIR / "Home.py")
     assert not at.exception
     assert at.title[0].value == "WasteWise"
+
+
+def test_language_toggle_switches_text():
+    at = run_page(APP_DIR / "Home.py")
+    assert "Halaman" in [h.value for h in at.subheader]
+    at.sidebar.radio[0].set_value("en").run()
+    assert not at.exception
+    assert "Pages" in [h.value for h in at.subheader]
