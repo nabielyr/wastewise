@@ -66,8 +66,8 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# long print/f-string lines in analysis notebooks are fine; src/ keeps the strict limit
-"*.ipynb" = ["E501"]
+# notebooks may have long print lines and set warning filters before imports; src/ stays strict
+"*.ipynb" = ["E402", "E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["wastewise"]

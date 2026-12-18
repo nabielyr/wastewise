@@ -81,7 +81,7 @@ so later phases (and the README) can point back here.
 - Date: 2026-12-14
 - Phase / step: 8.3
 - Decision: Value one wasted portion at `checkout_price x 0.35` (ingredient cost ratio) and weigh it at 0.4 kg. Keep money in the dataset's "price units" (`price_to_currency = 1.0`). All three are parameters of `CostAssumptions` and are exposed in the dashboard.
-- Reason: The data has no cost, weight or currency information. A food cost of roughly 28% to 35% of the menu price is a common restaurant rule of thumb; 0.35 is the conservative end. 0.4 kg is a typical single meal portion. Labelling money as price units avoids a false claim that values are in Rupiah or any other currency.
+- Reason: The data has no cost, weight or currency information. A food cost of roughly 28% to 35% of the menu price is a common restaurant rule of thumb; 0.35 is the upper end of that range, so absolute cost savings are on the high side (percentage savings do not depend on it). 0.4 kg is a typical single meal portion. Labelling money as price units avoids a false claim that values are in Rupiah or any other currency.
 - Alternatives considered: Using the full checkout price as cost (overstates waste, because the price includes margin, taxes and delivery); reporting only portions (less tangible for the business case).
 - Caveat: `num_orders` appears to be rescaled (steps of about 13.4), so one simulated "portion" is one unit of the rescaled data, not necessarily one real meal.
 
