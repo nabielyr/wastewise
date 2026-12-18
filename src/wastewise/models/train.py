@@ -148,10 +148,6 @@ def main() -> None:
     print(f"saved model to {path}")
 
 
-if __name__ == "__main__":
-    main()
-
-
 def cross_validate(
     df: pd.DataFrame,
     folds: list[tuple[tuple[int, int], tuple[int, int]]],
@@ -181,3 +177,7 @@ def cross_validate(
             }
         )
     return pd.DataFrame(rows).set_index("fold")
+
+
+if __name__ == "__main__":
+    main()

@@ -86,13 +86,14 @@ From `reports/model_comparison.csv` and `reports/bias_correction.csv`:
 
 - Both ML models reduce WAPE by about 21% to 22% compared with the naive baseline, and beat it in every
   category, center type and region.
-- Raw LightGBM is **not** better than Ridge on holdout WAPE. It wins 10 of 14 categories (55.2% of volume)
-  and the three lower volume quartiles, but loses on Beverages (34.2% of volume) and on the highest volume
-  quartile (62.8% of volume), which dominate a volume-weighted metric.
+- LightGBM vs Ridge: on this holdout Ridge has the lower WAPE (0.270 vs 0.276), but on 4 paired
+  cross-validation folds (`reports/cv_model_comparison.csv`) LightGBM wins every fold (mean WAPE 0.288 vs
+  0.311, naive 0.433). LightGBM is therefore the main model (D-011). On the holdout it wins 10 of 14
+  categories (55.2% of volume) and loses on Beverages (34.2%) and the highest volume quartile.
 - LightGBM systematically under-forecasts (CV -8.9%, validation -12.4%, holdout -11.1%), the expected
   retransformation effect of a log target. Because this bias is stable, a single factor fitted on
-  validation (k = 1.142) removes it and makes LightGBM the best model on WAPE, MAE and RMSE. The same
-  correction made Ridge worse (WAPE 0.286), because Ridge's validation bias did not repeat on the holdout.
+  validation (k = 1.142) removes it and gives the lowest WAPE, MAE and RMSE. Applying it only to LightGBM is a choice made after
+  seeing the holdout, so it is reported as an experiment. The same correction made Ridge worse (WAPE 0.286), because Ridge's validation bias did not repeat on the holdout.
 - Errors fall with volume: LightGBM WAPE 0.418 for the lowest quartile of series vs 0.244 for the highest.
 
 ## 7. Explainability

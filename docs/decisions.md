@@ -92,3 +92,11 @@ so later phases (and the README) can point back here.
 - Reason: At buffer 0 an under-forecasting model looks great on waste only because it stocks out more, so buffer-0 comparisons mix accuracy and bias. Fixing the service level makes the policies comparable. The validation-tuned version shows what a business would actually get, including the risk that a buffer learned on one period over- or under-shoots on the next; the reference version shows the pure accuracy effect.
 - Observed: validation-tuned buffers did not transfer evenly (for a 90% target, holdout fill rate was 95.6% for naive but 92.2% for LightGBM), because the validation weeks were harder for the naive forecast. At exactly 95% fill rate on the holdout, LightGBM wastes 59.8% and Ridge 57.8% less than naive.
 - Alternatives considered: Cycle service level (share of weeks without any stockout) as the target (supported by `buffer_for_target(metric=...)`, but fill rate is closer to "customers served"); per-series buffers (more realistic, left for future work).
+
+### D-011: LightGBM stays the main model, based on paired cross validation
+- Date: 2026-12-18
+- Phase / step: audit of 6.5 and 7.5
+- Decision: Keep LightGBM on `log1p(num_orders)` as the main model and Ridge as the transparent comparison model. Do not switch to a Tweedie objective.
+- Reason: The earlier conclusion that Ridge matches or beats LightGBM rested on one holdout window. On the 4 expanding-window folds inside weeks 1-135 (`models/compare.py`, 319 rounds, `reports/cv_model_comparison.csv`), LightGBM beats Ridge in all 4 folds (mean WAPE 0.288 vs 0.311; naive 0.433). The holdout, where Ridge is 0.006 WAPE ahead, is the exception. A Tweedie objective on raw orders is a tie (0.286, better in 2 of 4 folds) with less under-forecasting (bias -4.7% vs -8.6%) but a worse RMSLE (0.504 vs 0.490); because the stocking buffer already absorbs bias, the gain does not justify changing every downstream result.
+- Alternatives considered: A Ridge and LightGBM average in log space (WAPE 0.291, no better than LightGBM alone).
+- Caveat: Hyperparameters were tuned on these same folds and only for LightGBM, which favours it slightly. The default LightGBM parameters also beat Ridge on average (0.293, step 6.3).
