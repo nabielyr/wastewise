@@ -44,7 +44,10 @@ REPORT_FILES = [
     "sim_policies_buffer0.csv",
     "sim_policies_equal_service_95.csv",
     "sim_policies_validation_tuned_95.csv",
+    "sim_policies_rolling_95.csv",
+    "sim_rolling_buffers.csv",
     "sim_tradeoff_curve.csv",
+    "cv_model_comparison.csv",
     "best_params.json",
 ]
 
@@ -54,11 +57,14 @@ def dir_size_mb(path: Path) -> float:
     return sum(f.stat().st_size for f in Path(path).rglob("*") if f.is_file()) / 1e6
 
 
-def build_summary(model_comparison: pd.DataFrame, equal_service: pd.DataFrame) -> dict:
+def build_summary(
+    model_comparison: pd.DataFrame, equal_service: pd.DataFrame, rolling: pd.DataFrame
+) -> dict:
     """Headline numbers for the Overview page, computed from the saved result tables."""
     holdout = model_comparison[model_comparison["split"] == "holdout"].set_index("model")
     naive, lgbm, ridge = (holdout.loc[m] for m in ("naive", "lgbm", "ridge"))
     eq = equal_service.set_index("policy")
+    roll = rolling.set_index("policy")
     return {
         "holdout_weeks": "136-145",
         "wape": {m: float(holdout.loc[m, "WAPE"]) for m in holdout.index},
@@ -69,8 +75,12 @@ def build_summary(model_comparison: pd.DataFrame, equal_service: pd.DataFrame) -
         },
         "equal_service_fill_rate": float(eq.loc["naive", "fill_rate"]),
         "waste_cut_vs_naive": {
-            policy: float(-eq.loc[policy, "waste_change_%"] / 100) for policy in eq.index
+            policy: float(0.0 - eq.loc[policy, "waste_change_%"] / 100) for policy in eq.index
         },
+        "waste_cut_vs_naive_rolling": {
+            policy: float(0.0 - roll.loc[policy, "waste_change_%"] / 100) for policy in roll.index
+        },
+        "fill_rate_rolling": roll["fill_rate"].astype(float).to_dict(),
         "waste_portions": {policy: float(eq.loc[policy, "waste"]) for policy in eq.index},
         "waste_cost": {policy: float(eq.loc[policy, "waste_cost"]) for policy in eq.index},
         "buffer": {policy: float(eq.loc[policy, "buffer"]) for policy in eq.index},
@@ -100,6 +110,7 @@ def export_app_artifacts(
     summary = build_summary(
         pd.read_csv(Path(reports_dir) / "model_comparison.csv"),
         pd.read_csv(Path(reports_dir) / "sim_policies_equal_service_95.csv"),
+        pd.read_csv(Path(reports_dir) / "sim_policies_rolling_95.csv"),
     )
     (app_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 

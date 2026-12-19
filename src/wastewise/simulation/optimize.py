@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from wastewise.config import TIME_COL, VALIDATION_WEEKS
 from wastewise.simulation.costs import DEFAULT_ASSUMPTIONS, CostAssumptions
 from wastewise.simulation.inventory import simulate_policy
 from wastewise.simulation.kpis import simulation_kpis
@@ -49,6 +50,15 @@ def buffer_for_target(
     return round(hi, 4)
 
 
+def _add_changes(table: pd.DataFrame, reference: str) -> pd.DataFrame:
+    """Add % change vs the reference policy for waste, waste cost, waste weight and stockouts."""
+    ref = table.loc[reference]
+    for col in ("waste", "waste_cost", "waste_kg", "stockout"):
+        if col in table:
+            table[f"{col}_change_%"] = 100 * (table[col] / ref[col] - 1)
+    return table
+
+
 def equal_service_comparison(
     validation: pd.DataFrame,
     holdout: pd.DataFrame,
@@ -69,8 +79,36 @@ def equal_service_comparison(
         kpis = simulation_kpis(simulate_policy(holdout, col, buffer), assumptions)
         rows.append({"policy": name, "buffer": buffer, **kpis})
     table = pd.DataFrame(rows).set_index("policy")
-    ref = table.loc[reference]
-    for col in ("waste", "waste_cost", "waste_kg", "stockout"):
-        if col in table:
-            table[f"{col}_change_%"] = 100 * (table[col] / ref[col] - 1)
-    return table
+    return _add_changes(table, reference)
+
+
+def rolling_buffer_comparison(
+    past: pd.DataFrame,
+    holdout: pd.DataFrame,
+    policies: dict[str, str] | None = None,
+    target: float = TARGET_FILL_RATE,
+    window: int = VALIDATION_WEEKS,
+    assumptions: CostAssumptions = DEFAULT_ASSUMPTIONS,
+    reference: str = "naive",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Re-tune each policy's buffer every week on the previous ``window`` weeks, as in operation.
+
+    For holdout week t the buffer only uses forecasts and orders of weeks t-window .. t-1 (from
+    ``past`` and the already elapsed holdout weeks), so the result is fully out-of-sample.
+    Returns (holdout KPIs per policy, chosen buffer per week and policy).
+    """
+    policies = policies or POLICIES
+    timeline = pd.concat([past, holdout], ignore_index=True)
+    rows, buffers = [], []
+    for name, col in policies.items():
+        weekly = []
+        for week, current in holdout.groupby(TIME_COL):
+            recent = timeline[timeline[TIME_COL].between(week - window, week - 1)]
+            buffer = buffer_for_target(recent, col, target, tol=0.005)
+            weekly.append(simulate_policy(current, col, buffer))
+            buffers.append({"policy": name, TIME_COL: week, "buffer": buffer})
+        rows.append({"policy": name, **simulation_kpis(pd.concat(weekly), assumptions)})
+    chosen = pd.DataFrame(buffers)
+    table = pd.DataFrame(rows).set_index("policy")
+    table.insert(0, "mean_buffer", chosen.groupby("policy")["buffer"].mean())
+    return _add_changes(table, reference), chosen

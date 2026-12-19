@@ -100,3 +100,10 @@ so later phases (and the README) can point back here.
 - Reason: The earlier conclusion that Ridge matches or beats LightGBM rested on one holdout window. On the 4 expanding-window folds inside weeks 1-135 (`models/compare.py`, 319 rounds, `reports/cv_model_comparison.csv`), LightGBM beats Ridge in all 4 folds (mean WAPE 0.288 vs 0.311; naive 0.433). The holdout, where Ridge is 0.006 WAPE ahead, is the exception. A Tweedie objective on raw orders is a tie (0.286, better in 2 of 4 folds) with less under-forecasting (bias -4.7% vs -8.6%) but a worse RMSLE (0.504 vs 0.490); because the stocking buffer already absorbs bias, the gain does not justify changing every downstream result.
 - Alternatives considered: A Ridge and LightGBM average in log space (WAPE 0.291, no better than LightGBM alone).
 - Caveat: Hyperparameters were tuned on these same folds and only for LightGBM, which favours it slightly. The default LightGBM parameters also beat Ridge on average (0.293, step 6.3).
+
+### D-012: Weekly re-tuned buffer as the operational estimate
+- Date: 2026-12-19
+- Phase / step: audit of 8.7
+- Decision: Add a third stocking comparison to D-010. Before each holdout week the buffer is re-tuned on the previous 10 weeks (same length as the validation window). A 6-week window was computed alongside it and both are always reported, because the choice moves the result by about 4 points. The headline stays the equal-service 95% result (59.8%), and the weekly re-tuned result is reported next to it.
+- Reason: A buffer fixed once on validation over-served badly, while the equal-service buffer uses holdout demand. Weekly re-tuning is out-of-sample and is what a kitchen could run. Result: LightGBM wastes 74.0% less than naive (fill rates 97.0% vs 97.8%), or 69.8% with a 6-week window (96.7% vs 96.8%). This also corrects an earlier note that called 59.8% an upper bound; it is the more conservative number.
+- Alternatives considered: Making the weekly result the headline (higher number, but service levels are not exactly equal across policies).

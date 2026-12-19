@@ -25,7 +25,9 @@ def test_build_summary_from_result_tables():
             "waste_change_%": [0.0, -60.0],
         }
     )
-    summary = build_summary(comparison, equal_service)
+    rolling = equal_service.assign(**{"waste_change_%": [0.0, -70.0]})
+    summary = build_summary(comparison, equal_service, rolling)
+    assert summary["waste_cut_vs_naive_rolling"]["lightgbm"] == pytest.approx(0.7)
     assert summary["wape"]["lgbm"] == 0.2
     assert summary["wape_improvement_vs_naive"]["lgbm"] == pytest.approx(0.5)
     assert summary["waste_cut_vs_naive"]["lightgbm"] == pytest.approx(0.6)

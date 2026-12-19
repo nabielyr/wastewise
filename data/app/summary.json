@@ -22,10 +22,22 @@
   },
   "equal_service_fill_rate": 0.950094,
   "waste_cut_vs_naive": {
-    "naive": -0.0,
+    "naive": 0.0,
     "moving average (4w)": 0.17282956,
     "ridge": 0.57793779,
     "lightgbm": 0.59807526
+  },
+  "waste_cut_vs_naive_rolling": {
+    "naive": 0.0,
+    "moving average (4w)": 0.06934692,
+    "ridge": 0.68600217,
+    "lightgbm": 0.74015042
+  },
+  "fill_rate_rolling": {
+    "naive": 0.977978,
+    "moving average (4w)": 0.978497,
+    "ridge": 0.974494,
+    "lightgbm": 0.969923
   },
   "waste_portions": {
     "naive": 5819398.0,

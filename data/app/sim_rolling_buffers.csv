@@ -1,0 +1,41 @@
+policy,week,buffer
+naive,136,2.0874
+naive,137,2.0464
+naive,138,2.0977
+naive,139,1.7183
+naive,140,1.6978
+naive,141,1.4688
+naive,142,1.5747
+naive,143,1.1167
+naive,144,1.1372
+naive,145,0.8057
+moving average (4w),136,1.9062
+moving average (4w),137,1.8789
+moving average (4w),138,1.9028
+moving average (4w),139,1.5269
+moving average (4w),140,1.479
+moving average (4w),141,1.2261
+moving average (4w),142,1.4175
+moving average (4w),143,0.9492
+moving average (4w),144,0.8809
+moving average (4w),145,0.604
+ridge,136,0.6279
+ridge,137,0.6177
+ridge,138,0.6211
+ridge,139,0.5938
+ridge,140,0.5938
+ridge,141,0.5767
+ridge,142,0.5596
+ridge,143,0.4673
+ridge,144,0.4673
+ridge,145,0.3647
+lightgbm,136,0.6006
+lightgbm,137,0.5938
+lightgbm,138,0.5972
+lightgbm,139,0.5767
+lightgbm,140,0.5869
+lightgbm,141,0.5903
+lightgbm,142,0.5903
+lightgbm,143,0.5356
+lightgbm,144,0.5425
+lightgbm,145,0.4399
