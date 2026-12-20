@@ -231,7 +231,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 - [x] **9.2** Sistem i18n sederhana (`app/i18n/id.json`, `en.json`) dan toggle bahasa di sidebar. → `feat(app): add bilingual id/en support`
 - [x] **9.3** Data loader dengan `st.cache_data` yang membaca `data/app/`. → `feat(app): add cached data loaders`
 - [x] **9.4** Komponen reusable: KPI card, chart wrapper Plotly dengan style konsisten. → `feat(app): add reusable kpi and chart components`
-- [ ] **9.5** Halaman **Overview**: KPI utama (total order, akurasi model, waste yang bisa dikurangi) dan ringkasan cerita project. → `feat(app): add overview page`
+- [x] **9.5** Halaman **Overview**: KPI utama (total order, akurasi model, waste yang bisa dikurangi) dan ringkasan cerita project. → `feat(app): add overview page`
 - [ ] **9.6** Halaman **Demand Explorer**: filter center, meal, kategori, region; tren dan breakdown. → `feat(app): add demand explorer page`
 - [ ] **9.7** Halaman **Forecast**: actual vs predicted per series, pilih model, tampilkan metrik. → `feat(app): add forecast page`
 - [ ] **9.8** Halaman **Waste Simulator**: slider buffer, pilih kebijakan, parameter biaya; hasil waste, stockout, dan biaya update secara interaktif. → `feat(app): add interactive waste simulator page`

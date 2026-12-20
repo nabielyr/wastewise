@@ -1,29 +1,46 @@
-"""Reusable UI pieces: KPI cards and number formatting."""
+"""Reusable UI pieces: KPI cards, table view and number formatting per language."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+import pandas as pd
 import streamlit as st
 
+from components.i18n import current_language, t
 
-def fmt_int(value: float) -> str:
-    """12345.6 -> '12,346'."""
-    return f"{value:,.0f}"
+COMPACT_SUFFIXES = {
+    "en": ((1e9, "B"), (1e6, "M"), (1e3, "K")),
+    "id": ((1e9, " miliar"), (1e6, " juta"), (1e3, " ribu")),
+}
 
 
-def fmt_pct(value: float, digits: int = 1, signed: bool = False) -> str:
-    """0.2351 -> "23.5%" (fractions in, percent out); ``signed`` adds +/-."""
+def _localize(text: str, lang: str | None) -> str:
+    """Swap separators for Indonesian: 12,345.6 becomes 12.345,6."""
+    if (lang or current_language()) == "id":
+        return text.translate(str.maketrans(",.", ".,"))
+    return text
+
+
+def fmt_int(value: float, lang: str | None = None) -> str:
+    """12345.6 -> '12,346' (en) or '12.346' (id)."""
+    return _localize(f"{value:,.0f}", lang)
+
+
+def fmt_pct(value: float, digits: int = 1, signed: bool = False, lang: str | None = None) -> str:
+    """0.2351 -> '23.5%' (fractions in, percent out); ``signed`` adds +/-."""
     sign = "+" if signed and value > 0 else ""
-    return f"{sign}{100 * value:.{digits}f}%"
+    return _localize(f"{sign}{100 * value:.{digits}f}%", lang)
 
 
-def fmt_compact(value: float) -> str:
-    """Large numbers in short form: 3_480_438 -> '3.48M', 12_500 -> '12.5K'."""
-    for size, suffix in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+def fmt_compact(value: float, lang: str | None = None) -> str:
+    """Large numbers in short form: 3_480_438 -> '3.48M' (en) or '3,48 juta' (id)."""
+    lang = lang or current_language()
+    for size, suffix in COMPACT_SUFFIXES[lang]:
         if abs(value) >= size:
-            return f"{value / size:.2f}".rstrip("0").rstrip(".") + suffix
-    return f"{value:.0f}"
+            number = f"{value / size:.2f}".rstrip("0").rstrip(".")
+            return _localize(number, lang) + suffix
+    return _localize(f"{value:.0f}", lang)
 
 
 @dataclass(frozen=True)
@@ -36,7 +53,7 @@ class Kpi:
 
 def kpi_card(kpi: Kpi) -> None:
     """One bordered KPI card: label, big value, optional caption."""
-    with st.container(border=True):
+    with st.container(border=True, height="stretch"):
         st.metric(kpi.label, kpi.value, help=kpi.help)
         if kpi.caption:
             st.caption(kpi.caption)
@@ -49,3 +66,9 @@ def kpi_row(kpis: list[Kpi], columns: int | None = None) -> None:
         for col, kpi in zip(st.columns(columns), kpis[start : start + columns], strict=False):
             with col:
                 kpi_card(kpi)
+
+
+def table_view(df: pd.DataFrame) -> None:
+    """The numbers behind a chart, collapsed by default."""
+    with st.expander(t("common.table_view")):
+        st.dataframe(df, hide_index=True, width="stretch")

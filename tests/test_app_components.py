@@ -13,28 +13,40 @@ from components.ui import fmt_compact, fmt_int, fmt_pct  # noqa: E402
 
 
 @pytest.mark.parametrize(
-    ("value", "expected"),
-    [(3_480_438, "3.48M"), (12_500, "12.5K"), (950, "950"), (2_000_000_000, "2B")],
+    ("value", "english", "indonesian"),
+    [
+        (3_480_438, "3.48M", "3,48 juta"),
+        (12_500, "12.5K", "12,5 ribu"),
+        (950, "950", "950"),
+        (2_000_000_000, "2B", "2 miliar"),
+    ],
 )
-def test_fmt_compact(value, expected):
-    assert fmt_compact(value) == expected
+def test_fmt_compact(value, english, indonesian):
+    assert fmt_compact(value, "en") == english
+    assert fmt_compact(value, "id") == indonesian
 
 
 def test_fmt_pct_and_int():
-    assert fmt_pct(0.2351) == "23.5%"
-    assert fmt_pct(0.05, signed=True) == "+5.0%"
-    assert fmt_pct(-0.598, signed=True) == "-59.8%"
-    assert fmt_int(12345.6) == "12,346"
+    assert fmt_pct(0.2351, lang="en") == "23.5%"
+    assert fmt_pct(0.2351, lang="id") == "23,5%"
+    assert fmt_pct(0.05, signed=True, lang="en") == "+5.0%"
+    assert fmt_pct(-0.598, signed=True, lang="en") == "-59.8%"
+    assert fmt_int(12345.6, "en") == "12,346"
+    assert fmt_int(12345.6, "id") == "12.346"
 
 
-def test_charts_use_shared_style_and_model_colors():
-    df = pd.DataFrame(
-        {"week": [1, 2, 1, 2], "orders": [5, 6, 7, 8], "model": ["lgbm"] * 2 + ["naive"] * 2}
-    )
-    fig = line_chart(df, "week", "orders", color="model", title="t")
-    colors = {trace.name: trace.line.color for trace in fig.data}
-    assert colors == {"lgbm": MODEL_COLORS["lgbm"], "naive": MODEL_COLORS["naive"]}
-    assert fig.layout.template.layout.paper_bgcolor is not None
-    bar = bar_chart(df, "model", "orders", horizontal=True)
-    assert bar.data[0].orientation == "h"
-    assert style_figure(bar, height=200).layout.height == 200
+def test_line_chart_colors_follow_the_model():
+    df = pd.DataFrame({"week": [1, 2], "a": [5, 6], "b": [7, 8]})
+    fig = line_chart(df, "week", {"naive": "a", "lgbm": "b"}, "week", "orders")
+    assert [trace.line.color for trace in fig.data] == [MODEL_COLORS["naive"], MODEL_COLORS["lgbm"]]
+    assert fig.data[0].line.dash == "dash"
+    only_lgbm = line_chart(df, "week", {"lgbm": "b"}, "week", "orders")
+    assert only_lgbm.data[0].line.color == MODEL_COLORS["lgbm"]
+    assert only_lgbm.layout.showlegend is False
+
+
+def test_bar_chart_is_horizontal_with_first_label_on_top():
+    fig = bar_chart(["a", "b"], [1, 2], "x")
+    assert fig.data[0].orientation == "h"
+    assert fig.layout.yaxis.autorange == "reversed"
+    assert style_figure(fig, height=200).layout.height == 200

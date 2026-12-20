@@ -1,7 +1,10 @@
-"""WasteWise dashboard: entry page.
+"""WasteWise dashboard entry point: page setup, language toggle and navigation.
 
 Run with:
     streamlit run app/Home.py
+
+This script runs on every page, so the language choice is kept while navigating. The page
+content lives in ``app/pages/``.
 """
 
 import streamlit as st
@@ -18,12 +21,13 @@ st.set_page_config(
 )
 language_selector()
 
-st.title("WasteWise")
-st.markdown(f"**{t('app.tagline')}**  \n{t('home.intro')}")
-st.info(t("home.simulated_note"))
-
-st.subheader(t("home.pages_title"))
-pages = ["overview", "demand", "forecast", "simulator", "insights", "methodology"]
-st.markdown("\n".join(f"- {t(f'home.page.{page}')}" for page in pages))
+PAGES = ["home", "overview"]
+navigation = st.navigation(
+    [
+        st.Page(f"pages/{name}.py", title=t(f"nav.{name}"), url_path=name, default=name == "home")
+        for name in PAGES
+    ]
+)
+navigation.run()
 
 st.caption(t("app.footer"))
