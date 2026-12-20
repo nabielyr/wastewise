@@ -60,5 +60,17 @@
   "demand.trend_title": "Weekly orders",
   "demand.breakdown_title": "Where the orders come from",
   "demand.breakdown_by": "Break down by",
-  "demand.top_n": "Largest {shown} of {total}. The table below has all of them."
+  "demand.top_n": "Largest {shown} of {total}. The table below has all of them.",
+  "nav.forecast": "Forecast",
+  "forecast.lead": "How close do the forecasts come to actual orders? Every forecast is made one week ahead, using only what was known at that point.",
+  "forecast.period": "Weeks",
+  "forecast.period.holdout": "Test weeks 136-145",
+  "forecast.period.validation": "Validation weeks 126-135",
+  "forecast.period_help": "The test weeks were never used to build the models. The validation weeks were used to tune LightGBM, so its result there is slightly optimistic.",
+  "forecast.models": "Forecasts to show",
+  "forecast.chart_title": "Actual vs forecast orders",
+  "forecast.metrics_title": "Accuracy for this selection",
+  "forecast.metrics_text": "Across {rows} weekly forecasts, **{best}** has the lowest error: {wape}, compared with {naive} when repeating last week's orders.",
+  "forecast.wape_axis": "Error (WAPE, %)",
+  "forecast.metrics_help": "WAPE: total error as a share of total orders. MAE: average error in orders. RMSLE: relative error, where small series count as much as large ones. Bias: positive means the forecast is too high overall."
 }

@@ -60,5 +60,17 @@
   "demand.trend_title": "Order mingguan",
   "demand.breakdown_title": "Asal order",
   "demand.breakdown_by": "Rinci menurut",
-  "demand.top_n": "{shown} terbesar dari {total}. Tabel di bawah memuat semuanya."
+  "demand.top_n": "{shown} terbesar dari {total}. Tabel di bawah memuat semuanya.",
+  "nav.forecast": "Prediksi",
+  "forecast.lead": "Seberapa dekat prediksi dengan order aktual? Semua prediksi dibuat satu minggu sebelumnya, hanya dari informasi yang sudah tersedia saat itu.",
+  "forecast.period": "Minggu",
+  "forecast.period.holdout": "Minggu uji 136-145",
+  "forecast.period.validation": "Minggu validasi 126-135",
+  "forecast.period_help": "Minggu uji tidak pernah dipakai saat membangun model. Minggu validasi dipakai untuk menyetel LightGBM, jadi hasilnya di sana sedikit optimistis.",
+  "forecast.models": "Prediksi yang ditampilkan",
+  "forecast.chart_title": "Order aktual vs prediksi",
+  "forecast.metrics_title": "Akurasi untuk pilihan ini",
+  "forecast.metrics_text": "Dari {rows} prediksi mingguan, error terendah dimiliki **{best}**: {wape}, dibanding {naive} kalau memakai order minggu lalu.",
+  "forecast.wape_axis": "Error (WAPE, %)",
+  "forecast.metrics_help": "WAPE: total selisih dibagi total order. MAE: rata-rata selisih dalam order. RMSLE: error relatif, dengan bobot sama untuk series kecil dan besar. Bias: positif berarti prediksi terlalu tinggi secara keseluruhan."
 }

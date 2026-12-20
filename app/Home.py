@@ -21,7 +21,7 @@ st.set_page_config(
 )
 language_selector()
 
-PAGES = ["home", "overview", "demand"]
+PAGES = ["home", "overview", "demand", "forecast"]
 navigation = st.navigation(
     [
         st.Page(f"pages/{name}.py", title=t(f"nav.{name}"), url_path=name, default=name == "home")
