@@ -27,6 +27,11 @@ def fmt_int(value: float, lang: str | None = None) -> str:
     return _localize(f"{value:,.0f}", lang)
 
 
+def fmt_decimal(value: float, digits: int = 3, lang: str | None = None) -> str:
+    """0.4694 -> '0.469' (en) or '0,469' (id)."""
+    return _localize(f"{value:.{digits}f}", lang)
+
+
 def fmt_pct(value: float, digits: int = 1, signed: bool = False, lang: str | None = None) -> str:
     """0.2351 -> '23.5%' (fractions in, percent out); ``signed`` adds +/-."""
     sign = "+" if signed and value > 0 else ""

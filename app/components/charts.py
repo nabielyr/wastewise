@@ -37,6 +37,11 @@ def model_label(key: str) -> str:
     return t(f"model.{key}")
 
 
+def number_ticks() -> str | None:
+    """Full numbers in Indonesian, where Plotly's "M" (million) would read as "miliar"."""
+    return "," if current_language() == "id" else None
+
+
 def style_figure(fig: go.Figure, height: int = 360, legend: bool = True) -> go.Figure:
     """Shared layout: transparent background, light grid, legend on top, local number format."""
     fig.update_layout(
@@ -78,7 +83,7 @@ def line_chart(
         )
     fig.update_layout(hovermode="x unified")
     fig.update_xaxes(title=x_title)
-    fig.update_yaxes(title=y_title, rangemode="tozero")
+    fig.update_yaxes(title=y_title, rangemode="tozero", tickformat=number_ticks())
     return style_figure(fig, height, legend=len(models) > 1)
 
 
@@ -105,7 +110,9 @@ def bar_chart(
     )
     fig.update_yaxes(autorange="reversed", showgrid=False)
     fig = style_figure(fig, height or 60 + 34 * len(labels), legend=False)
-    fig.update_xaxes(title=x_title, showgrid=True, gridcolor=GRID, zeroline=False)
+    fig.update_xaxes(
+        title=x_title, showgrid=True, gridcolor=GRID, zeroline=False, tickformat=number_ticks()
+    )
     fig.update_layout(margin={"r": 70})
     return fig
 

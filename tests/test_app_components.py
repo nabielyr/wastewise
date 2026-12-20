@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
 from components.charts import MODEL_COLORS, bar_chart, line_chart, style_figure  # noqa: E402
-from components.ui import fmt_compact, fmt_int, fmt_pct  # noqa: E402
+from components.ui import fmt_compact, fmt_decimal, fmt_int, fmt_pct  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -33,6 +33,7 @@ def test_fmt_pct_and_int():
     assert fmt_pct(-0.598, signed=True, lang="en") == "-59.8%"
     assert fmt_int(12345.6, "en") == "12,346"
     assert fmt_int(12345.6, "id") == "12.346"
+    assert fmt_decimal(0.4694, lang="id") == "0,469"
 
 
 def test_line_chart_colors_follow_the_model():
