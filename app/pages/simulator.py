@@ -1,17 +1,18 @@
 """Waste Simulator: turn a forecast and a buffer into waste, unmet demand and cost."""
 
+import pandas as pd
 import streamlit as st
-from components.charts import MODEL_OF_POLICY, model_label
+from components.charts import MODEL_OF_POLICY, model_label, show_chart, tradeoff_chart
 from components.data import load_predictions
 from components.filters import filter_row
 from components.i18n import t
-from components.ui import Kpi, fmt_compact, fmt_pct, kpi_row
+from components.ui import Kpi, fmt_compact, fmt_pct, kpi_row, table_view
 
 from wastewise.simulation.costs import DEFAULT_ASSUMPTIONS, CostAssumptions
 from wastewise.simulation.inventory import simulate_policy
 from wastewise.simulation.kpis import simulation_kpis
 from wastewise.simulation.optimize import buffer_for_target
-from wastewise.simulation.policies import POLICIES
+from wastewise.simulation.policies import POLICIES, tradeoff_curve
 
 MAX_BUFFER = 20.0
 
@@ -98,3 +99,18 @@ if policy != "naive":
             model=model_label(MODEL_OF_POLICY[policy]),
         )
     )
+
+st.subheader(t("simulator.curve_title"))
+st.markdown(t("simulator.curve_text"))
+curve = tradeoff_curve(rows)
+show_chart(tradeoff_chart(curve, (policy, result)), key="simulator_curve")
+table_view(
+    pd.DataFrame(
+        {
+            t("common.model"): curve["policy"].map(MODEL_OF_POLICY).map(model_label),
+            t("common.buffer"): [fmt_pct(value, 0, signed=True) for value in curve["buffer"]],
+            t("simulator.kpi.served"): curve["fill_rate"].map(fmt_pct),
+            t("simulator.curve_y"): curve["waste_vs_demand"].map(fmt_pct),
+        }
+    )
+)

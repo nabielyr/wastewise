@@ -117,6 +117,69 @@ def bar_chart(
     return fig
 
 
+def tradeoff_chart(curve: pd.DataFrame, current: tuple[str, dict]) -> go.Figure:
+    """Waste vs unmet demand per policy, one point per buffer, with the current choice marked.
+
+    ``curve`` comes from ``tradeoff_curve``; ``current`` is (policy, KPIs of the chosen buffer).
+    """
+    fig = go.Figure()
+    for policy, group in curve.groupby("policy", sort=False):
+        key = MODEL_OF_POLICY[policy]
+        fig.add_scatter(
+            x=100 * group["stockout_rate"],
+            y=100 * group["waste_vs_demand"],
+            customdata=100 * group["buffer"],
+            name=model_label(key),
+            mode="lines+markers",
+            line={
+                "color": MODEL_COLORS[key],
+                "width": 2,
+                "dash": "dash" if key == "naive" else "solid",
+            },
+            marker={"size": 5},
+            hovertemplate=t("simulator.curve_hover"),
+        )
+    policy, kpis = current
+    fig.add_scatter(
+        x=[100 * kpis["stockout_rate"]],
+        y=[100 * kpis["waste_vs_demand"]],
+        name=t("simulator.current"),
+        mode="markers",
+        marker={
+            "size": 15,
+            "color": MODEL_COLORS[MODEL_OF_POLICY[policy]],
+            "line": {"color": INK, "width": 2},
+        },
+        hovertemplate="%{x:.1f}% / %{y:.1f}%",
+    )
+    fig.update_xaxes(title=t("simulator.curve_x"), rangemode="tozero", showgrid=True)
+    fig.update_yaxes(title=t("simulator.curve_y"), rangemode="tozero")
+    fig = style_figure(fig, height=440)
+    return fig.update_xaxes(showgrid=True, gridcolor=GRID, zeroline=False)
+
+
+def dot_chart(labels: list[str], models: dict[str, list[float]], x_title: str) -> go.Figure:
+    """One row per label with one dot per model; ``models`` maps a model key to percentages."""
+    fig = go.Figure()
+    for key, values in models.items():
+        fig.add_scatter(
+            x=values,
+            y=labels,
+            name=model_label(key),
+            mode="markers",
+            marker={
+                "size": 11,
+                "color": MODEL_COLORS[key],
+                "symbol": "diamond" if key == "naive" else "circle",
+                "line": {"color": "#FAFAF7", "width": 2},
+            },
+            hovertemplate="%{y}: %{x:.1f}%",
+        )
+    fig = style_figure(fig, height=90 + 30 * len(labels))
+    fig.update_yaxes(autorange="reversed", showgrid=True, gridcolor=GRID, type="category")
+    return fig.update_xaxes(title=x_title, rangemode="tozero", showgrid=True, gridcolor=GRID)
+
+
 def show_chart(fig: go.Figure, key: str) -> None:
     """Render a figure at full width with our own style instead of Streamlit's chart theme."""
     st.plotly_chart(fig, width="stretch", theme=None, key=key, config={"displayModeBar": False})

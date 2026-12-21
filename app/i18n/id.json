@@ -94,5 +94,11 @@
   "simulator.kpi.cost": "Biaya waste",
   "simulator.kpi.cost_caption": "unit harga; {kg} kg makanan",
   "simulator.versus": "Untuk melayani porsi permintaan yang sama, stok dari order minggu lalu akan membuang {naive_waste} porsi (buffer {naive_buffer}). {model} membuang {change} lebih sedikit.",
-  "simulator.versus_worse": "Untuk melayani porsi permintaan yang sama, stok dari order minggu lalu akan membuang {naive_waste} porsi (buffer {naive_buffer}). Untuk pilihan ini {model} membuang {change} lebih banyak."
+  "simulator.versus_worse": "Untuk melayani porsi permintaan yang sama, stok dari order minggu lalu akan membuang {naive_waste} porsi (buffer {naive_buffer}). Untuk pilihan ini {model} membuang {change} lebih banyak.",
+  "simulator.curve_title": "Waste dibanding permintaan tidak terlayani",
+  "simulator.curve_text": "Tiap titik adalah satu ukuran buffer. Stok lebih banyak bergerak ke kiri atas: order tidak terlayani berkurang, waste bertambah. Prediksi yang lebih baik berada lebih dekat ke pojok kiri bawah.",
+  "simulator.curve_x": "Permintaan tidak terlayani (% dari order)",
+  "simulator.curve_y": "Waste (% dari order)",
+  "simulator.curve_hover": "Buffer %{customdata:.0f}%: waste %{y:.1f}%, tidak terlayani %{x:.1f}%",
+  "simulator.current": "Pilihanmu"
 }

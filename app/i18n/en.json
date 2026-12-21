@@ -94,5 +94,11 @@
   "simulator.kpi.cost": "Cost of waste",
   "simulator.kpi.cost_caption": "price units; {kg} kg of food",
   "simulator.versus": "Serving the same share of demand from last week's orders would waste {naive_waste} portions (buffer {naive_buffer}). {model} wastes {change} less.",
-  "simulator.versus_worse": "Serving the same share of demand from last week's orders would waste {naive_waste} portions (buffer {naive_buffer}). For this selection {model} wastes {change} more."
+  "simulator.versus_worse": "Serving the same share of demand from last week's orders would waste {naive_waste} portions (buffer {naive_buffer}). For this selection {model} wastes {change} more.",
+  "simulator.curve_title": "Waste against unmet demand",
+  "simulator.curve_text": "Each point is one buffer size. More stock moves up and to the left: fewer unmet orders, more waste. A better forecast sits closer to the bottom-left corner.",
+  "simulator.curve_x": "Unmet demand (% of orders)",
+  "simulator.curve_y": "Waste (% of orders)",
+  "simulator.curve_hover": "Buffer %{customdata:.0f}%: %{y:.1f}% waste, %{x:.1f}% unmet",
+  "simulator.current": "Your choice"
 }
