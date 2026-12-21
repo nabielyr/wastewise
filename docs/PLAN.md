@@ -234,7 +234,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 - [x] **9.5** Halaman **Overview**: KPI utama (total order, akurasi model, waste yang bisa dikurangi) dan ringkasan cerita project. → `feat(app): add overview page`
 - [x] **9.6** Halaman **Demand Explorer**: filter center, meal, kategori, region; tren dan breakdown. → `feat(app): add demand explorer page`
 - [x] **9.7** Halaman **Forecast**: actual vs predicted per series, pilih model, tampilkan metrik. → `feat(app): add forecast page`
-- [ ] **9.8** Halaman **Waste Simulator**: slider buffer, pilih kebijakan, parameter biaya; hasil waste, stockout, dan biaya update secara interaktif. → `feat(app): add interactive waste simulator page`
+- [x] **9.8** Halaman **Waste Simulator**: slider buffer, pilih kebijakan, parameter biaya; hasil waste, stockout, dan biaya update secara interaktif. → `feat(app): add interactive waste simulator page`
 - [ ] **9.9** Tambahkan kurva trade-off waste vs stockout di Waste Simulator. → `feat(app): add tradeoff chart to simulator`
 - [ ] **9.10** Halaman **Model Insights**: feature importance, SHAP, error per segmen. → `feat(app): add model insights page`
 - [ ] **9.11** Halaman **Methodology / About**: dataset, metode, asumsi simulasi, keterbatasan, link GitHub dan portfolio. → `feat(app): add methodology and about page`
