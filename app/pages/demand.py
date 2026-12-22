@@ -6,7 +6,7 @@ from components.charts import bar_chart, line_chart, show_chart
 from components.data import load_demand
 from components.filters import filter_row
 from components.i18n import t
-from components.ui import Kpi, fmt_compact, fmt_int, fmt_pct, kpi_row, table_view
+from components.ui import Kpi, csv_button, fmt_compact, fmt_int, fmt_pct, kpi_row, table_view
 
 TOP_N = 15
 
@@ -35,6 +35,8 @@ kpi_row(
         ),
     ]
 )
+
+csv_button(rows, "wastewise_demand.csv")
 
 st.subheader(t("demand.trend_title"))
 show_chart(

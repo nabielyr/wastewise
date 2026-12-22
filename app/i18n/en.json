@@ -179,5 +179,6 @@
   "methodology.link_method": "Full methodology",
   "methodology.link_decisions": "Decision log",
   "methodology.link_data": "Dataset on Kaggle",
-  "methodology.link_portfolio": "Portfolio"
+  "methodology.link_portfolio": "Portfolio",
+  "common.download": "Download {rows} rows (CSV)"
 }

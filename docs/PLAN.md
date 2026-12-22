@@ -238,7 +238,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 - [x] **9.9** Tambahkan kurva trade-off waste vs stockout di Waste Simulator. → `feat(app): add tradeoff chart to simulator`
 - [x] **9.10** Halaman **Model Insights**: feature importance, SHAP, error per segmen. → `feat(app): add model insights page`
 - [x] **9.11** Halaman **Methodology / About**: dataset, metode, asumsi simulasi, keterbatasan, link GitHub dan portfolio. → `feat(app): add methodology and about page`
-- [ ] **9.12** Fitur download hasil (CSV) untuk filter yang sedang aktif. → `feat(app): add csv export for filtered results`
+- [x] **9.12** Fitur download hasil (CSV) untuk filter yang sedang aktif. → `feat(app): add csv export for filtered results`
 - [ ] **9.13** Empty state dan error handling (filter tanpa data, file artefak hilang). → `fix(app): handle empty filters and missing artifacts`
 - [ ] **9.14** Rapikan tampilan di layar kecil (layout kolom responsif). → `style(app): improve layout for small screens`
 - [ ] **9.15** Test sederhana untuk fungsi non-UI di app (loader, i18n key lengkap di kedua bahasa). → `test(app): add tests for loaders and translation keys`

@@ -179,5 +179,6 @@
   "methodology.link_method": "Metodologi lengkap",
   "methodology.link_decisions": "Catatan keputusan",
   "methodology.link_data": "Dataset di Kaggle",
-  "methodology.link_portfolio": "Portfolio"
+  "methodology.link_portfolio": "Portfolio",
+  "common.download": "Unduh {rows} baris (CSV)"
 }

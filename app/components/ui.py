@@ -77,3 +77,20 @@ def table_view(df: pd.DataFrame) -> None:
     """The numbers behind a chart, collapsed by default."""
     with st.expander(t("common.table_view")):
         st.dataframe(df, hide_index=True, width="stretch")
+
+
+def csv_bytes(df: pd.DataFrame) -> bytes:
+    """CSV with a byte order mark, so Excel reads accents and symbols correctly."""
+    return df.to_csv(index=False).encode("utf-8-sig")
+
+
+def csv_button(df: pd.DataFrame, file_name: str) -> None:
+    """Download the filtered rows; the file is only built when the button is clicked."""
+    st.download_button(
+        t("common.download", rows=fmt_int(len(df))),
+        data=lambda: csv_bytes(df),
+        file_name=file_name,
+        mime="text/csv",
+        icon=":material/download:",
+        on_click="ignore",
+    )

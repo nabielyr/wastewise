@@ -1,5 +1,6 @@
 """Tests for non-UI helpers of the dashboard components."""
 
+import io
 import sys
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
 from components.charts import MODEL_COLORS, bar_chart, line_chart, style_figure  # noqa: E402
-from components.ui import fmt_compact, fmt_decimal, fmt_int, fmt_pct  # noqa: E402
+from components.ui import csv_bytes, fmt_compact, fmt_decimal, fmt_int, fmt_pct  # noqa: E402
 
 
 @pytest.mark.parametrize(
@@ -51,3 +52,8 @@ def test_bar_chart_is_horizontal_with_first_label_on_top():
     assert fig.data[0].orientation == "h"
     assert fig.layout.yaxis.autorange == "reversed"
     assert style_figure(fig, height=200).layout.height == 200
+
+
+def test_csv_export_roundtrip():
+    df = pd.DataFrame({"category": ["Rice Bowl", "Café"], "num_orders": [13, 27]})
+    pd.testing.assert_frame_equal(pd.read_csv(io.BytesIO(csv_bytes(df))), df)

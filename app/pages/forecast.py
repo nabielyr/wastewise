@@ -6,7 +6,7 @@ from components.charts import MODEL_COLORS, bar_chart, line_chart, model_label, 
 from components.data import load_predictions
 from components.filters import filter_row
 from components.i18n import t
-from components.ui import fmt_decimal, fmt_int, fmt_pct, table_view
+from components.ui import csv_button, fmt_decimal, fmt_int, fmt_pct, table_view
 
 from wastewise.models.evaluate import evaluate
 
@@ -46,6 +46,8 @@ table_view(
         | {model_label(key): weekly[column].map(fmt_int) for key, column in columns.items()}
     )
 )
+
+csv_button(rows, f"wastewise_forecast_{split or 'holdout'}.csv")
 
 st.subheader(t("forecast.metrics_title"))
 scores = pd.DataFrame({m: evaluate(rows["num_orders"], rows[f"fc_{m}"]) for m in MODELS}).T

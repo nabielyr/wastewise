@@ -6,9 +6,9 @@ from components.charts import MODEL_OF_POLICY, model_label, show_chart, tradeoff
 from components.data import load_predictions
 from components.filters import filter_row
 from components.i18n import t
-from components.ui import Kpi, fmt_compact, fmt_pct, kpi_row, table_view
+from components.ui import Kpi, csv_button, fmt_compact, fmt_pct, kpi_row, table_view
 
-from wastewise.simulation.costs import DEFAULT_ASSUMPTIONS, CostAssumptions
+from wastewise.simulation.costs import DEFAULT_ASSUMPTIONS, CostAssumptions, add_waste_costs
 from wastewise.simulation.inventory import simulate_policy
 from wastewise.simulation.kpis import simulation_kpis
 from wastewise.simulation.optimize import buffer_for_target
@@ -58,7 +58,8 @@ with st.expander(t("simulator.costs")):
         ),
     )
 
-result = simulation_kpis(simulate_policy(rows, POLICIES[policy], buffer), assumptions)
+simulated = simulate_policy(rows, POLICIES[policy], buffer)
+result = simulation_kpis(simulated, assumptions)
 kpi_row(
     [
         Kpi(
@@ -99,6 +100,8 @@ if policy != "naive":
             model=model_label(MODEL_OF_POLICY[policy]),
         )
     )
+
+csv_button(add_waste_costs(simulated, assumptions), "wastewise_simulation.csv")
 
 st.subheader(t("simulator.curve_title"))
 st.markdown(t("simulator.curve_text"))
