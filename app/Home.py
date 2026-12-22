@@ -9,6 +9,7 @@ content lives in ``app/pages/``.
 
 import streamlit as st
 from components.bootstrap import ensure_src_on_path
+from components.errors import run_page
 from components.i18n import language_selector, t
 
 ensure_src_on_path()
@@ -28,6 +29,6 @@ navigation = st.navigation(
         for name in PAGES
     ]
 )
-navigation.run()
+run_page(navigation.run)
 
 st.caption(t("app.footer"))

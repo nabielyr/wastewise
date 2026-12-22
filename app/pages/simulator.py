@@ -14,12 +14,21 @@ from wastewise.simulation.kpis import simulation_kpis
 from wastewise.simulation.optimize import buffer_for_target
 from wastewise.simulation.policies import POLICIES, tradeoff_curve
 
-MAX_BUFFER = 20.0
+MAX_BUFFER = 20.0  # 2,000% extra stock; beyond this a comparison says nothing useful
 
 st.title(t("nav.simulator"))
 st.markdown(t("simulator.lead"))
 
 rows = filter_row(load_predictions("holdout"), ["category", "center_type", "center_id"], key="sim")
+
+
+def find_buffer(name: str, target: float) -> float | None:
+    """Smallest buffer that serves ``target`` of demand, or None if no sensible buffer does."""
+    try:
+        return buffer_for_target(rows, POLICIES[name], target, lo=-0.9, hi=MAX_BUFFER)
+    except ValueError:
+        return None
+
 
 policy_slot, mode_slot, value_slot = st.columns(3)
 policy = policy_slot.selectbox(
@@ -34,7 +43,10 @@ mode = mode_slot.radio(
 )
 if mode == "service":
     target = value_slot.slider(t("simulator.target"), 80, 99, 95, format="%d%%") / 100
-    buffer = buffer_for_target(rows, POLICIES[policy], target, hi=MAX_BUFFER)
+    buffer = find_buffer(policy, target)
+    if buffer is None:
+        st.warning(t("simulator.unreachable"))
+        st.stop()
 else:
     buffer = value_slot.slider(t("common.buffer"), -30, 150, 40, step=5, format="%d%%") / 100
 
@@ -86,20 +98,21 @@ kpi_row(
 )
 
 if policy != "naive":
-    naive_buffer = buffer_for_target(
-        rows, POLICIES["naive"], result["fill_rate"], lo=-0.9, hi=MAX_BUFFER
-    )
-    naive = simulation_kpis(simulate_policy(rows, POLICIES["naive"], naive_buffer), assumptions)
-    change = result["waste"] / naive["waste"] - 1 if naive["waste"] else 0.0
-    st.success(
-        t(
-            "simulator.versus" if change < 0 else "simulator.versus_worse",
-            naive_waste=fmt_compact(naive["waste"]),
-            naive_buffer=fmt_pct(naive_buffer, signed=True),
-            change=fmt_pct(abs(change)),
-            model=model_label(MODEL_OF_POLICY[policy]),
+    naive_buffer = find_buffer("naive", result["fill_rate"])
+    if naive_buffer is None:
+        st.info(t("simulator.no_match"))
+    else:
+        naive = simulation_kpis(simulate_policy(rows, POLICIES["naive"], naive_buffer), assumptions)
+        change = result["waste"] / naive["waste"] - 1 if naive["waste"] else 0.0
+        st.success(
+            t(
+                "simulator.versus" if change < 0 else "simulator.versus_worse",
+                naive_waste=fmt_compact(naive["waste"]),
+                naive_buffer=fmt_pct(naive_buffer, signed=True),
+                change=fmt_pct(abs(change)),
+                model=model_label(MODEL_OF_POLICY[policy]),
+            )
         )
-    )
 
 csv_button(add_waste_costs(simulated, assumptions), "wastewise_simulation.csv")
 

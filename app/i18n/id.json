@@ -180,5 +180,9 @@
   "methodology.link_decisions": "Catatan keputusan",
   "methodology.link_data": "Dataset di Kaggle",
   "methodology.link_portfolio": "Portfolio",
-  "common.download": "Unduh {rows} baris (CSV)"
+  "common.download": "Unduh {rows} baris (CSV)",
+  "error.missing_artifact": "Data untuk halaman ini belum tersedia. Jalankan `make app-data` untuk membuatnya, lalu muat ulang.",
+  "error.no_rows": "Tidak ada data yang cocok dengan filter ini. Hapus salah satu filter untuk melihat hasil.",
+  "simulator.unreachable": "Prediksi ini tidak bisa mencapai target itu untuk pilihan ini. Turunkan targetnya atau perluas filternya.",
+  "simulator.no_match": "Order minggu lalu tidak bisa melayani permintaan sebanyak ini dengan buffer yang wajar, jadi tidak ada perbandingan untuk pilihan ini."
 }

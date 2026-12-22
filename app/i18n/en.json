@@ -180,5 +180,9 @@
   "methodology.link_decisions": "Decision log",
   "methodology.link_data": "Dataset on Kaggle",
   "methodology.link_portfolio": "Portfolio",
-  "common.download": "Download {rows} rows (CSV)"
+  "common.download": "Download {rows} rows (CSV)",
+  "error.missing_artifact": "The data for this page is not available yet. Run `make app-data` to create it, then reload.",
+  "error.no_rows": "No data matches these filters. Remove one to see results.",
+  "simulator.unreachable": "This forecast cannot reach that service level for this selection. Lower the target or widen the filters.",
+  "simulator.no_match": "Last week's orders cannot serve this much demand with any reasonable buffer, so there is no comparison for this selection."
 }
