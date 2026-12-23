@@ -245,7 +245,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 
 ### Fase 10: Kualitas & CI
 
-- [ ] **10.1** GitHub Actions: jalankan ruff dan pytest di setiap push dan pull request. → `ci: add lint and test workflow`
+- [x] **10.1** GitHub Actions: jalankan ruff dan pytest di setiap push dan pull request. → `ci: add lint and test workflow`
 - [ ] **10.2** Tambah coverage report di CI (pytest-cov). → `ci: add test coverage reporting`
 - [ ] **10.3** Tambah type hints di modul `src/` dan cek dengan mypy (mode tidak terlalu ketat). → `refactor: add type hints across source modules`
 - [ ] **10.4** Tambah mypy ke CI. → `ci: add mypy type checking`
