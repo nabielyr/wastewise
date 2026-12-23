@@ -63,7 +63,7 @@ wastewise/
 ├── .github/workflows/ci.yml
 ├── app/
 │   ├── Home.py
-│   ├── pages/
+│   ├── views/           # isi halaman (bukan pages/, lihat D-013)
 │   ├── components/
 │   └── i18n/            # id.json, en.json
 ├── data/

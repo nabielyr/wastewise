@@ -45,6 +45,6 @@ def test_simulator_survives_unreachable_service_level(monkeypatch):
         raise ValueError("not reachable")
 
     monkeypatch.setattr(optimize, "buffer_for_target", unreachable)
-    at = AppTest.from_file(str(APP_DIR / "pages" / "simulator.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(APP_DIR / "views" / "simulator.py"), default_timeout=60).run()
     assert not at.exception
     assert len(at.warning) == 1

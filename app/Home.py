@@ -4,7 +4,8 @@ Run with:
     streamlit run app/Home.py
 
 This script runs on every page, so the language choice is kept while navigating. The page
-content lives in ``app/pages/``.
+content lives in ``app/views/``: a folder named ``pages`` would also trigger Streamlit's automatic
+navigation, which bypasses this script when someone opens a direct link.
 """
 
 import streamlit as st
@@ -25,7 +26,7 @@ language_selector()
 PAGES = ["home", "overview", "demand", "forecast", "simulator", "insights", "methodology"]
 navigation = st.navigation(
     [
-        st.Page(f"pages/{name}.py", title=t(f"nav.{name}"), url_path=name, default=name == "home")
+        st.Page(f"views/{name}.py", title=t(f"nav.{name}"), url_path=name, default=name == "home")
         for name in PAGES
     ]
 )

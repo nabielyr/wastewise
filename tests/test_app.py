@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(APP_DIR))
 
-PAGES = sorted((APP_DIR / "pages").glob("*.py"))
+PAGES = sorted((APP_DIR / "views").glob("*.py"))
 
 
 def run_page(path: Path, lang: str = "id") -> AppTest:
@@ -38,3 +38,8 @@ def test_every_page_renders_in_both_languages(page, lang):
     at = run_page(page, lang)
     assert not at.exception, at.exception[0].value
     assert at.title
+
+
+def test_no_pages_folder_next_to_the_entry_point():
+    """A ``pages`` folder makes direct links skip Home.py (no language toggle or translations)."""
+    assert not (APP_DIR / "pages").exists()

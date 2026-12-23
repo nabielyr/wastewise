@@ -107,3 +107,10 @@ so later phases (and the README) can point back here.
 - Decision: Add a third stocking comparison to D-010. Before each holdout week the buffer is re-tuned on the previous 10 weeks (same length as the validation window). A 6-week window was computed alongside it and both are always reported, because the choice moves the result by about 4 points. The headline stays the equal-service 95% result (59.8%), and the weekly re-tuned result is reported next to it.
 - Reason: A buffer fixed once on validation over-served badly, while the equal-service buffer uses holdout demand. Weekly re-tuning is out-of-sample and is what a kitchen could run. Result: LightGBM wastes 74.0% less than naive (fill rates 97.0% vs 97.8%), or 69.8% with a 6-week window (96.7% vs 96.8%). This also corrects an earlier note that called 59.8% an upper bound; it is the more conservative number.
 - Alternatives considered: Making the weekly result the headline (higher number, but service levels are not exactly equal across policies).
+
+### D-013: Dashboard pages live in app/views, routed by st.navigation
+- Date: 2026-12-23
+- Phase / step: fix after 9.11
+- Decision: `app/Home.py` is the router (`st.navigation`) and page content lives in `app/views/`, not in `app/pages/` as first planned.
+- Reason: The router gives translated page names and keeps the language choice while navigating. Streamlit also treats a folder called `pages` as automatic navigation, so opening a direct link such as `/overview` ran the page without the router: raw file names in the menu and no language toggle.
+- Alternatives considered: Streamlit's automatic `pages/` navigation (page names cannot be translated).
