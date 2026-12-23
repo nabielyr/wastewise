@@ -12,6 +12,7 @@ import streamlit as st
 from components.bootstrap import ensure_src_on_path
 from components.errors import run_page
 from components.i18n import language_selector, t
+from components.layout import apply_layout
 
 ensure_src_on_path()
 
@@ -19,8 +20,9 @@ st.set_page_config(
     page_title="WasteWise",
     page_icon=":seedling:",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # open on desktop, closed on phones
 )
+apply_layout()
 language_selector()
 
 PAGES = ["home", "overview", "demand", "forecast", "simulator", "insights", "methodology"]

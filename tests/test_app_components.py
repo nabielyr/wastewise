@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
-from components.charts import MODEL_COLORS, bar_chart, line_chart, style_figure  # noqa: E402
+from components.charts import MODEL_COLORS, bar_chart, line_chart, style_figure, wrap_label  # noqa: E402
 from components.ui import csv_bytes, fmt_compact, fmt_decimal, fmt_int, fmt_pct  # noqa: E402
 
 
@@ -57,3 +57,9 @@ def test_bar_chart_is_horizontal_with_first_label_on_top():
 def test_csv_export_roundtrip():
     df = pd.DataFrame({"category": ["Rice Bowl", "Café"], "num_orders": [13, 27]})
     pd.testing.assert_frame_equal(pd.read_csv(io.BytesIO(csv_bytes(df))), df)
+
+
+def test_long_labels_wrap_and_labelled_bars_hide_ticks():
+    assert wrap_label("Center") == "Center"
+    assert wrap_label("Meal average, last week, all centers").count("<br>") == 1
+    assert bar_chart(["a"], [1], "x", text=["1"]).layout.xaxis.showticklabels is False

@@ -7,6 +7,8 @@ the reference, so it is grey and dashed. Pages also offer the numbers as a table
 
 from __future__ import annotations
 
+from textwrap import wrap
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -35,6 +37,11 @@ FONT = "Source Sans Pro, Segoe UI, sans-serif"
 def model_label(key: str) -> str:
     """Translated display name of a model key such as ``lgbm``."""
     return t(f"model.{key}")
+
+
+def wrap_label(label: str, width: int = 24) -> str:
+    """Break long axis labels over two or more lines so they stay readable on phones."""
+    return "<br>".join(wrap(label, width)) or label
 
 
 def number_ticks() -> str | None:
@@ -95,11 +102,14 @@ def bar_chart(
     colors: str | list[str] = ACCENT,
     height: int | None = None,
 ) -> go.Figure:
-    """Horizontal bars, first label on top, with optional value labels at the bar ends."""
+    """Horizontal bars, first label on top, with optional value labels at the bar ends.
+
+    Labelled bars need no number axis, so its ticks are hidden (long ones collide on phones).
+    """
     fig = go.Figure(
         go.Bar(
             x=values,
-            y=labels,
+            y=[wrap_label(label) for label in labels],
             orientation="h",
             text=text,
             textposition="outside",
@@ -113,7 +123,9 @@ def bar_chart(
     fig.update_xaxes(
         title=x_title, showgrid=True, gridcolor=GRID, zeroline=False, tickformat=number_ticks()
     )
-    fig.update_layout(margin={"r": 70})
+    if text:
+        fig.update_xaxes(showticklabels=False, showgrid=False)
+    fig.update_layout(margin={"r": 90})
     return fig
 
 
