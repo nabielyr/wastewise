@@ -87,7 +87,7 @@ From `reports/model_comparison.csv` and `reports/bias_correction.csv`:
 - Both ML models reduce WAPE by about 21% to 22% compared with the naive baseline, and beat it in every
   category, center type and region.
 - LightGBM vs Ridge: on this holdout Ridge has the lower WAPE (0.270 vs 0.276), but on 4 paired
-  cross-validation folds (`reports/cv_model_comparison.csv`) LightGBM wins every fold (mean WAPE 0.288 vs
+  cross-validation folds (`reports/cv_model_comparison.csv`) LightGBM wins every fold (mean WAPE 0.287 vs
   0.311, naive 0.433). LightGBM is therefore the main model (D-011). On the holdout it wins 10 of 14
   categories (55.2% of volume) and loses on Beverages (34.2%) and the highest volume quartile.
 - LightGBM systematically under-forecasts (CV -8.9%, validation -12.4%, holdout -11.1%), the expected

@@ -254,7 +254,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 
 ### Fase 11: Dokumentasi & deploy
 
-- [ ] **11.1** README lengkap: latar belakang masalah, pertanyaan, dataset, metode, hasil utama (angka asli dari run), screenshot, cara menjalankan, struktur repo. → `docs: write comprehensive readme`
+- [x] **11.1** README lengkap: latar belakang masalah, pertanyaan, dataset, metode, hasil utama (angka asli dari run), screenshot, cara menjalankan, struktur repo. → `docs: write comprehensive readme`
 - [ ] **11.2** Tambah badge (CI, Python version, license) di README. → `docs: add status badges to readme`
 - [ ] **11.3** Lengkapi `docs/methodology.md` dengan bagian simulasi waste dan keterbatasan. → `docs: complete methodology with simulation and limitations`
 - [ ] **11.4** Siapkan `requirements.txt` untuk Streamlit Cloud (generate dari pyproject). → `build: add requirements file for streamlit cloud`
