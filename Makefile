@@ -14,7 +14,7 @@ endif
 help:
 	@echo Targets:
 	@echo   install  create .venv and install the project with dev and notebook extras
-	@echo   lint     run ruff lint and format check
+	@echo   lint     run ruff lint and format check, then mypy
 	@echo   format   auto-format and fix lint issues with ruff
 	@echo   test     run the test suite
 	@echo   data     download the raw Kaggle dataset into data/raw
@@ -36,6 +36,7 @@ install: venv
 lint:
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
+	$(PY) -m mypy
 
 format:
 	$(PY) -m ruff check --fix .
