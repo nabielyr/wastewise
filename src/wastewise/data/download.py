@@ -10,8 +10,9 @@ import argparse
 import os
 import subprocess
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from wastewise.config import (
     CENTER_INFO_FILE,
@@ -21,6 +22,9 @@ from wastewise.config import (
     TEST_FILE,
     TRAIN_FILE,
 )
+
+if TYPE_CHECKING:
+    from kaggle.api.kaggle_api_extended import KaggleApi
 
 EXPECTED_FILES = (TRAIN_FILE, CENTER_INFO_FILE, MEAL_INFO_FILE, TEST_FILE)
 
@@ -80,7 +84,7 @@ def missing_files(dest: Path, expected: tuple[str, ...] = EXPECTED_FILES) -> lis
     return [name for name in expected if not (dest / name).is_file()]
 
 
-def _authenticated_api():
+def _authenticated_api() -> KaggleApi:
     """Create an authenticated Kaggle API client.
 
     Imported lazily because ``import kaggle`` tries to authenticate at import time.
@@ -116,8 +120,8 @@ def download_dataset(
     dataset: str = KAGGLE_DATASET,
     dest: Path = RAW_DATA_DIR,
     force: bool = False,
-    api_factory=None,
-    anonymous_downloader=None,
+    api_factory: Callable[[], KaggleApi] | None = None,
+    anonymous_downloader: Callable[[str, Path, bool], None] | None = None,
 ) -> list[Path]:
     """Download and unzip ``dataset`` into ``dest`` and return the expected file paths.
 

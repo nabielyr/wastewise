@@ -62,28 +62,24 @@ def build_summary(
 ) -> dict:
     """Headline numbers for the Overview page, computed from the saved result tables."""
     holdout = model_comparison[model_comparison["split"] == "holdout"].set_index("model")
-    naive, lgbm, ridge = (holdout.loc[m] for m in ("naive", "lgbm", "ridge"))
+    wape = holdout["WAPE"].astype(float).to_dict()
     eq = equal_service.set_index("policy")
     roll = rolling.set_index("policy")
     return {
         "holdout_weeks": "136-145",
-        "wape": {m: float(holdout.loc[m, "WAPE"]) for m in holdout.index},
-        "rmsle": {m: float(holdout.loc[m, "RMSLE"]) for m in holdout.index},
+        "wape": wape,
+        "rmsle": holdout["RMSLE"].astype(float).to_dict(),
         "wape_improvement_vs_naive": {
-            "lgbm": float(1 - lgbm["WAPE"] / naive["WAPE"]),
-            "ridge": float(1 - ridge["WAPE"] / naive["WAPE"]),
+            model: 1 - wape[model] / wape["naive"] for model in ("lgbm", "ridge")
         },
-        "equal_service_fill_rate": float(eq.loc["naive", "fill_rate"]),
-        "waste_cut_vs_naive": {
-            policy: float(0.0 - eq.loc[policy, "waste_change_%"] / 100) for policy in eq.index
-        },
-        "waste_cut_vs_naive_rolling": {
-            policy: float(0.0 - roll.loc[policy, "waste_change_%"] / 100) for policy in roll.index
-        },
+        "equal_service_fill_rate": eq["fill_rate"].astype(float).to_dict()["naive"],
+        # 0.0 - x avoids printing "-0.0" for the reference policy
+        "waste_cut_vs_naive": (0.0 - eq["waste_change_%"] / 100).to_dict(),
+        "waste_cut_vs_naive_rolling": (0.0 - roll["waste_change_%"] / 100).to_dict(),
         "fill_rate_rolling": roll["fill_rate"].astype(float).to_dict(),
-        "waste_portions": {policy: float(eq.loc[policy, "waste"]) for policy in eq.index},
-        "waste_cost": {policy: float(eq.loc[policy, "waste_cost"]) for policy in eq.index},
-        "buffer": {policy: float(eq.loc[policy, "buffer"]) for policy in eq.index},
+        "waste_portions": eq["waste"].astype(float).to_dict(),
+        "waste_cost": eq["waste_cost"].astype(float).to_dict(),
+        "buffer": eq["buffer"].astype(float).to_dict(),
     }
 
 

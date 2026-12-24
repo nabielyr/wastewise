@@ -89,9 +89,9 @@ def to_wide(df: pd.DataFrame, col: str, keys: list[str] = KEYS) -> pd.DataFrame:
 
 def lookup_wide(wide: pd.DataFrame, df: pd.DataFrame, keys: list[str] = KEYS) -> np.ndarray:
     """Return the value of ``wide`` at (week, group) for every row of ``df``."""
-    rows = wide.index.get_indexer(df[TIME_COL])
+    rows = wide.index.get_indexer(pd.Index(df[TIME_COL]))
     if len(keys) == 1:
-        cols = wide.columns.get_indexer(df[keys[0]])
+        cols = wide.columns.get_indexer(pd.Index(df[keys[0]]))
     else:
         cols = wide.columns.get_indexer(pd.MultiIndex.from_arrays([df[key] for key in keys]))
     values = wide.to_numpy(dtype="float64")

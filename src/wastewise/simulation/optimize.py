@@ -102,7 +102,8 @@ def rolling_buffer_comparison(
     rows, buffers = [], []
     for name, col in policies.items():
         weekly = []
-        for week, current in holdout.groupby(TIME_COL):
+        for week in sorted(holdout[TIME_COL].unique()):
+            current = holdout[holdout[TIME_COL] == week]
             recent = timeline[timeline[TIME_COL].between(week - window, week - 1)]
             buffer = buffer_for_target(recent, col, target, tol=0.005)
             weekly.append(simulate_policy(current, col, buffer))

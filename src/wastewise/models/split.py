@@ -69,9 +69,13 @@ def time_split(
     return parts, weeks
 
 
+# (first, last) week of training, (first, last) week of validation
+Fold = tuple[tuple[int, int], tuple[int, int]]
+
+
 def expanding_folds(
     last_week: int, n_folds: int = 4, fold_weeks: int = 10, min_train_weeks: int = 52
-) -> list[tuple[tuple[int, int], tuple[int, int]]]:
+) -> list[Fold]:
     """Expanding-window folds ending at ``last_week``: [((train_lo, train_hi), (val_lo, val_hi))].
 
     Each fold validates on ``fold_weeks`` consecutive weeks and trains on every week before them.

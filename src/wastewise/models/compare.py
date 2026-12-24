@@ -11,19 +11,23 @@ Usage:
 from __future__ import annotations
 
 import lightgbm as lgb
+import numpy as np
 import pandas as pd
 
 from wastewise.config import REPORTS_DIR, TARGET_COL
 from wastewise.features.build import categorical_feature_names, feature_columns
 from wastewise.models.alternative import predict_ridge, train_ridge
 from wastewise.models.evaluate import evaluate
+from wastewise.models.split import Fold
 from wastewise.models.train import DEFAULT_PARAMS, predict_orders, train_lightgbm
 
 CV_COMPARISON_FILE = "cv_model_comparison.csv"
 TWEEDIE_PARAMS = {"objective": "tweedie", "tweedie_variance_power": 1.5}
 
 
-def _tweedie_forecast(train: pd.DataFrame, valid: pd.DataFrame, params: dict, rounds: int):
+def _tweedie_forecast(
+    train: pd.DataFrame, valid: pd.DataFrame, params: dict, rounds: int
+) -> np.ndarray:
     features = feature_columns(train)
     data = lgb.Dataset(
         train[features],
@@ -31,10 +35,12 @@ def _tweedie_forecast(train: pd.DataFrame, valid: pd.DataFrame, params: dict, ro
         categorical_feature=categorical_feature_names(),
     )
     model = lgb.train({**DEFAULT_PARAMS, **params, **TWEEDIE_PARAMS}, data, rounds)
-    return model.predict(valid[features])
+    return np.asarray(model.predict(valid[features]))
 
 
-def cv_compare(df: pd.DataFrame, folds, params: dict | None = None, rounds: int = 319):
+def cv_compare(
+    df: pd.DataFrame, folds: list[Fold], params: dict | None = None, rounds: int = 319
+) -> pd.DataFrame:
     """Metrics per fold and model. ``df`` needs the baseline column ``fc_naive``."""
     params = params or {}
     rows = []
@@ -42,7 +48,7 @@ def cv_compare(df: pd.DataFrame, folds, params: dict | None = None, rounds: int 
         train = df[df["week"].between(train_lo, train_hi)]
         valid = df[df["week"].between(val_lo, val_hi)]
         booster = train_lightgbm(train, params=params, num_boost_round=rounds)
-        forecasts = {
+        forecasts: dict[str, np.ndarray | pd.Series] = {
             "naive": valid["fc_naive"],
             "ridge": predict_ridge(train_ridge(train), valid),
             "lgbm": predict_orders(booster, valid),

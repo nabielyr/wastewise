@@ -14,23 +14,27 @@ has no waste column, so this simulation is how waste is estimated.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 import pandas as pd
 
 from wastewise.config import TARGET_COL
 
 
-def stock_quantity(forecast, buffer: float = 0.0) -> np.ndarray:
+def stock_quantity(
+    forecast: np.ndarray | pd.Series | Sequence[float], buffer: float = 0.0
+) -> np.ndarray:
     """Portions to prepare: forecast scaled by (1 + buffer), rounded up, never below 0.
 
     A negative buffer prepares less than the forecast; buffer must be > -1.
     """
     if buffer <= -1:
         raise ValueError("buffer must be greater than -1")
-    forecast = np.asarray(forecast, dtype="float64")
-    if np.isnan(forecast).any():
+    values = np.asarray(forecast, dtype="float64")
+    if np.isnan(values).any():
         raise ValueError("forecast must not contain NaN")
-    return np.ceil(np.clip(forecast, 0, None) * (1 + buffer) - 1e-9).clip(min=0)
+    return np.ceil(np.clip(values, 0, None) * (1 + buffer) - 1e-9).clip(min=0)
 
 
 def simulate_policy(

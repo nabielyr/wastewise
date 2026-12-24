@@ -6,6 +6,7 @@ column per model). Every function returns a tidy DataFrame for notebooks and the
 
 from __future__ import annotations
 
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
@@ -95,14 +96,19 @@ def volume_errors(
     """WAPE and bias_pct per volume bucket and model, plus each bucket's volume share."""
     segmented = add_volume_segment(predictions, history)
     long = segment_errors(segmented, "volume", models)
-    wide = long.pivot(index="volume", columns="model", values=["WAPE", "bias_pct"])
-    wide.columns = [f"{model}_{metric}" for metric, model in wide.columns]
+    wide = pd.concat(
+        [
+            long.pivot(index="volume", columns="model", values=metric).add_suffix(f"_{metric}")
+            for metric in ("WAPE", "bias_pct")
+        ],
+        axis=1,
+    )
     shares = long.drop_duplicates("volume").set_index("volume")[["rows", "volume_share"]]
     order = [label for label in (*VOLUME_LABELS, "new") if label in wide.index]
     return wide.join(shares).loc[order]
 
 
-def feature_importance(model) -> pd.DataFrame:
+def feature_importance(model: lgb.Booster) -> pd.DataFrame:
     """LightGBM gain and split importance per feature, with gain share and cumulative share."""
     table = pd.DataFrame(
         {
@@ -140,7 +146,9 @@ def importance_by_group(importance: pd.DataFrame) -> pd.Series:
     return importance.groupby(groups)["gain_share"].sum().sort_values(ascending=False)
 
 
-def shap_values(model, df: pd.DataFrame, sample: int | None = 5000, seed: int = 42):
+def shap_values(
+    model: lgb.Booster, df: pd.DataFrame, sample: int | None = 5000, seed: int = 42
+) -> tuple[pd.DataFrame, float, pd.DataFrame]:
     """Exact TreeSHAP contributions from LightGBM (``pred_contrib``), on the log1p scale.
 
     Returns (contributions DataFrame with one column per feature, base value, sampled rows).
@@ -148,7 +156,7 @@ def shap_values(model, df: pd.DataFrame, sample: int | None = 5000, seed: int = 
     """
     rows = df.sample(min(sample, len(df)), random_state=seed) if sample else df
     features = model.feature_name()
-    raw = model.predict(rows[features], pred_contrib=True)
+    raw = np.asarray(model.predict(rows[features], pred_contrib=True))
     contrib = pd.DataFrame(raw[:, :-1], columns=features, index=rows.index)
     base_value = float(raw[0, -1])
     return contrib, base_value, rows
@@ -161,14 +169,14 @@ def shap_summary(contrib: pd.DataFrame) -> pd.DataFrame:
 
 
 def explain_row(
-    contrib: pd.DataFrame, rows: pd.DataFrame, base_value: float, index, top: int = 6
+    contrib: pd.DataFrame, rows: pd.DataFrame, base_value: float, index: int, top: int = 6
 ) -> pd.DataFrame:
     """Top contributions for one row, with the feature value and the effect as a multiplier.
 
     On the log1p scale contributions add up; ``multiplier`` = exp(contribution) shows roughly
     how much each feature scales the forecast (e.g. 1.30 = about +30%).
     """
-    row = contrib.loc[index]
+    row = pd.Series(contrib.loc[index])
     order = row.abs().sort_values(ascending=False).index[:top]
     table = pd.DataFrame(
         {

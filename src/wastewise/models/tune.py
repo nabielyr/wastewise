@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from wastewise.config import RANDOM_SEED, REPORTS_DIR
+from wastewise.models.split import Fold
 
 SEARCH_SPACE: dict[str, list] = {
     "learning_rate": [0.03, 0.05, 0.1],
@@ -43,7 +44,8 @@ def load_best_params() -> tuple[dict, int] | None:
 def sample_candidates(n_trials: int, seed: int = RANDOM_SEED) -> list[dict]:
     """Draw ``n_trials`` distinct random configurations from ``SEARCH_SPACE``."""
     rng = np.random.default_rng(seed)
-    seen, candidates = set(), []
+    seen: set[tuple] = set()
+    candidates: list[dict] = []
     max_unique = int(np.prod([len(v) for v in SEARCH_SPACE.values()]))
     while len(candidates) < min(n_trials, max_unique):
         cand = {k: values[rng.integers(len(values))] for k, values in SEARCH_SPACE.items()}
@@ -54,7 +56,9 @@ def sample_candidates(n_trials: int, seed: int = RANDOM_SEED) -> list[dict]:
     return candidates
 
 
-def random_search(df: pd.DataFrame, folds, n_trials: int = 12, seed: int = RANDOM_SEED):
+def random_search(
+    df: pd.DataFrame, folds: list[Fold], n_trials: int = 12, seed: int = RANDOM_SEED
+) -> pd.DataFrame:
     """Evaluate random candidates with CV; return a results table sorted by mean WAPE."""
     from wastewise.models.train import cross_validate
 

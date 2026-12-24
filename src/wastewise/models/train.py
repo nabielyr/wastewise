@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -19,6 +20,7 @@ import pandas as pd
 
 from wastewise.config import MODELS_DIR, RANDOM_SEED, TARGET_COL
 from wastewise.features.build import categorical_feature_names, feature_columns
+from wastewise.models.split import Fold
 
 DEFAULT_PARAMS: dict = {
     "objective": "regression",
@@ -65,7 +67,8 @@ def train_lightgbm(
 
     x_train, y_train = prepare_xy(train_df, features)
     train_set = lgb.Dataset(x_train, y_train, categorical_feature=categorical, free_raw_data=False)
-    valid_sets, callbacks = [], [lgb.log_evaluation(period=0)]
+    valid_sets: list[lgb.Dataset] = []
+    callbacks: list[Callable] = [lgb.log_evaluation(period=0)]
     if valid_df is not None:
         x_valid, y_valid = prepare_xy(valid_df, features)
         valid_sets = [lgb.Dataset(x_valid, y_valid, reference=train_set)]
@@ -150,7 +153,7 @@ def main() -> None:
 
 def cross_validate(
     df: pd.DataFrame,
-    folds: list[tuple[tuple[int, int], tuple[int, int]]],
+    folds: list[Fold],
     params: dict | None = None,
     num_boost_round: int = 300,
 ) -> pd.DataFrame:

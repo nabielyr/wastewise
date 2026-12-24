@@ -30,7 +30,7 @@ def _split_columns(features: list[str]) -> tuple[list[str], list[str], list[str]
     return logged, plain, cats
 
 
-def _log1p_nonneg(x):
+def _log1p_nonneg(x: np.ndarray) -> np.ndarray:
     return np.log1p(np.clip(x, 0, None))
 
 

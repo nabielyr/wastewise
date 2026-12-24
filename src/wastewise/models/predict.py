@@ -12,13 +12,15 @@ Usage:
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal, overload
 
+import lightgbm as lgb
 import pandas as pd
 
 from wastewise.config import PROCESSED_DATA_DIR, TARGET_COL
 from wastewise.models.alternative import predict_ridge, train_ridge
 from wastewise.models.baselines import BASELINES, add_baseline_forecasts
-from wastewise.models.split import time_split
+from wastewise.models.split import SplitWeeks, time_split
 from wastewise.models.train import predict_orders, train_lightgbm
 
 PREDICTIONS_FILE = "holdout_predictions.parquet"
@@ -43,12 +45,31 @@ def select_rounds(parts: dict[str, pd.DataFrame], params: dict) -> int:
     return int(model.best_iteration)
 
 
+@overload
+def predict_holdout(
+    features: pd.DataFrame,
+    params: dict | None = ...,
+    rounds: int | None = ...,
+    return_model: Literal[False] = ...,
+) -> tuple[pd.DataFrame, SplitWeeks, int]: ...
+
+
+@overload
+def predict_holdout(
+    features: pd.DataFrame,
+    params: dict | None = ...,
+    rounds: int | None = ...,
+    *,
+    return_model: Literal[True],
+) -> tuple[pd.DataFrame, SplitWeeks, int, lgb.Booster]: ...
+
+
 def predict_holdout(
     features: pd.DataFrame,
     params: dict | None = None,
     rounds: int | None = None,
     return_model: bool = False,
-):
+) -> tuple[pd.DataFrame, SplitWeeks, int] | tuple[pd.DataFrame, SplitWeeks, int, lgb.Booster]:
     """Refit final models on weeks before the holdout and return holdout forecasts.
 
     Returns (predictions, split weeks, LightGBM rounds used), plus the refit LightGBM booster
