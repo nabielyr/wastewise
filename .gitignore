@@ -22,6 +22,7 @@ env/
 .coverage.*
 htmlcov/
 coverage.xml
+coverage.md
 
 # Jupyter
 .ipynb_checkpoints/
