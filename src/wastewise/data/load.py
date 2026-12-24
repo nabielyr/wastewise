@@ -6,6 +6,7 @@ Running this module writes the merged train set to data/interim/:
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -19,6 +20,9 @@ from wastewise.config import (
     TEST_FILE,
     TRAIN_FILE,
 )
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 # Explicit dtypes per file. IDs and codes are identifiers, not quantities, but stay
 # integer here; encoding happens in feature engineering. Prices keep float64 precision.
@@ -118,7 +122,7 @@ def save_merged_train(raw_dir: Path = RAW_DATA_DIR, interim_dir: Path = INTERIM_
     out_path = Path(interim_dir) / MERGED_TRAIN_FILE
     out_path.parent.mkdir(parents=True, exist_ok=True)
     merged.to_parquet(out_path, index=False)
-    print(f"Wrote {len(merged):,} rows x {merged.shape[1]} columns to {out_path}")
+    logger.info("Wrote %s rows x %d columns to %s", f"{len(merged):,}", merged.shape[1], out_path)
     return out_path
 
 
@@ -131,4 +135,5 @@ def load_interim_merged(interim_dir: Path = INTERIM_DATA_DIR) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
+    setup_logging()
     save_merged_train()

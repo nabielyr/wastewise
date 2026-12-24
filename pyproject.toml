@@ -66,11 +66,12 @@ select = [
     "UP",  # pyupgrade
     "B",   # flake8-bugbear
     "SIM", # flake8-simplify
+    "T20", # no print: use logging
 ]
 
 [tool.ruff.lint.per-file-ignores]
 # notebooks may have long print lines and set warning filters before imports; src/ stays strict
-"*.ipynb" = ["E402", "E501"]
+"*.ipynb" = ["E402", "E501", "T20"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["wastewise"]

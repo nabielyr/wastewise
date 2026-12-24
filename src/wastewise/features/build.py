@@ -11,12 +11,16 @@ Running this module builds data/processed/features.parquet from the clean datase
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from wastewise.config import FEATURES_FILE, PROCESSED_DATA_DIR, SERIES_KEYS, TARGET_COL, TIME_COL
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 KEYS = list(SERIES_KEYS)
 
@@ -261,7 +265,7 @@ def build_features_dataset(processed_dir: Path = PROCESSED_DATA_DIR) -> Path:
     out_path = Path(processed_dir) / FEATURES_FILE
     features.to_parquet(out_path, index=False)
     n_features = len(feature_columns(features))
-    print(f"Wrote {len(features):,} rows with {n_features} model features to {out_path}")
+    logger.info("Wrote %s rows with %d features to %s", f"{len(features):,}", n_features, out_path)
     return out_path
 
 
@@ -278,4 +282,5 @@ def load_features(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
+    setup_logging()
     build_features_dataset()

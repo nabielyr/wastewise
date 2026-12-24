@@ -7,6 +7,8 @@ log1p-transformed first so the linear model works on the same scale as the targe
 
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -17,6 +19,9 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 
 from wastewise.config import TARGET_COL
 from wastewise.features.build import categorical_feature_names, feature_columns
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 # Demand-scale columns that are log1p-transformed before the linear model
 LOG_PREFIXES = ("orders_", "meal_mean", "center_mean", "category_mean")
@@ -73,15 +78,16 @@ def predict_ridge(model: Pipeline, df: pd.DataFrame) -> np.ndarray:
 
 
 def main() -> None:
+    setup_logging()
     from wastewise.features.build import load_features
     from wastewise.models.evaluate import evaluate
     from wastewise.models.split import time_split
 
     parts, weeks = time_split(load_features())
-    print(weeks.describe())
+    logger.info(weeks.describe())
     model = train_ridge(parts["train"])
     scores = evaluate(parts["validation"][TARGET_COL], predict_ridge(model, parts["validation"]))
-    print("ridge validation:", {k: round(v, 4) for k, v in scores.items()})
+    logger.info("Ridge validation: %s", {k: round(v, 4) for k, v in scores.items()})
 
 
 if __name__ == "__main__":

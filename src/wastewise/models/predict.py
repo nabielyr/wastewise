@@ -11,6 +11,7 @@ Usage:
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Literal, overload
 
@@ -22,6 +23,9 @@ from wastewise.models.alternative import predict_ridge, train_ridge
 from wastewise.models.baselines import BASELINES, add_baseline_forecasts
 from wastewise.models.split import SplitWeeks, time_split
 from wastewise.models.train import predict_orders, train_lightgbm
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 PREDICTIONS_FILE = "holdout_predictions.parquet"
 VALIDATION_PREDICTIONS_FILE = "validation_predictions.parquet"
@@ -129,6 +133,7 @@ def load_predictions(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
 
 
 def main() -> None:
+    setup_logging()
     from wastewise.features.build import load_features
     from wastewise.models.evaluate import evaluate
     from wastewise.models.train import save_model
@@ -147,11 +152,11 @@ def main() -> None:
     predict_validation(load_features(), params, rounds).to_parquet(
         PROCESSED_DATA_DIR / VALIDATION_PREDICTIONS_FILE, index=False
     )
-    print(f"{weeks.describe()}; LightGBM refit with {rounds} rounds")
-    print(f"Wrote {len(predictions):,} holdout predictions to {out_path}")
+    logger.info("%s; LightGBM refit with %d rounds", weeks.describe(), rounds)
+    logger.info("Wrote %s holdout predictions to %s", f"{len(predictions):,}", out_path)
     for col in FORECAST_COLS:
         scores = evaluate(predictions[TARGET_COL], predictions[col])
-        print(f"{col:>20}: " + ", ".join(f"{k}={v:.4f}" for k, v in scores.items()))
+        logger.info("%-18s %s", col, ", ".join(f"{k}={v:.4f}" for k, v in scores.items()))
 
 
 if __name__ == "__main__":

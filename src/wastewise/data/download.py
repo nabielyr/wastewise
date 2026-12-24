@@ -7,6 +7,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import subprocess
 import sys
@@ -22,6 +23,9 @@ from wastewise.config import (
     TEST_FILE,
     TRAIN_FILE,
 )
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from kaggle.api.kaggle_api_extended import KaggleApi
@@ -136,15 +140,15 @@ def download_dataset(
     dest.mkdir(parents=True, exist_ok=True)
 
     if not force and not missing_files(dest):
-        print(f"All raw files already present in {dest}, skipping download (use --force).")
+        logger.info("All raw files already present in %s, skipping download (use --force)", dest)
         return [dest / name for name in EXPECTED_FILES]
 
     source = find_kaggle_credentials()
     if source is None:
-        print(f"No Kaggle credentials found, downloading '{dataset}' anonymously to {dest} ...")
+        logger.info("No Kaggle credentials, downloading %s anonymously to %s", dataset, dest)
         anonymous_downloader(dataset, dest, force)
     else:
-        print(f"Downloading Kaggle dataset '{dataset}' to {dest} (credentials: {source}) ...")
+        logger.info("Downloading %s to %s (credentials: %s)", dataset, dest, source)
         api = api_factory()
         api.dataset_download_files(dataset, path=str(dest), force=force, quiet=False, unzip=True)
 
@@ -156,11 +160,12 @@ def download_dataset(
             f"Files found in {dest}: {present}"
         )
 
-    print("Download complete: " + ", ".join(EXPECTED_FILES))
+    logger.info("Download complete: %s", ", ".join(EXPECTED_FILES))
     return [dest / name for name in EXPECTED_FILES]
 
 
 def main(argv: list[str] | None = None) -> int:
+    setup_logging()
     parser = argparse.ArgumentParser(description="Download the raw dataset from Kaggle.")
     parser.add_argument("--dataset", default=KAGGLE_DATASET, help="Kaggle slug OWNER/NAME")
     parser.add_argument("--dest", type=Path, default=RAW_DATA_DIR, help="Output directory")
@@ -170,10 +175,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         download_dataset(args.dataset, args.dest, force=args.force)
     except KaggleCredentialsError as exc:
-        print(exc, file=sys.stderr)
+        logger.error("%s", exc)
         return 1
     except FileNotFoundError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+        logger.error("%s", exc)
         return 2
     return 0
 

@@ -249,7 +249,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 - [x] **10.2** Tambah coverage report di CI (pytest-cov). → `ci: add test coverage reporting`
 - [x] **10.3** Tambah type hints di modul `src/` dan cek dengan mypy (mode tidak terlalu ketat). → `refactor: add type hints across source modules`
 - [x] **10.4** Tambah mypy ke CI. → `ci: add mypy type checking`
-- [ ] **10.5** Logging yang rapi (modul `logging`, bukan `print`) di pipeline. → `refactor: replace prints with structured logging`
+- [x] **10.5** Logging yang rapi (modul `logging`, bukan `print`) di pipeline. → `refactor: replace prints with structured logging`
 - [ ] **10.6** Target `make pipeline` yang menjalankan semua tahap dari data mentah sampai artefak dashboard. → `feat: add end-to-end pipeline make target`
 
 ### Fase 11: Dokumentasi & deploy

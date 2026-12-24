@@ -124,7 +124,7 @@ def test_download_reports_unexpected_dataset_contents(monkeypatch, no_credential
         download_dataset(dest=tmp_path, api_factory=lambda: api)
 
 
-def test_main_returns_error_code_when_download_fails(monkeypatch, no_credentials, tmp_path, capsys):
+def test_main_returns_error_code_when_download_fails(monkeypatch, no_credentials, tmp_path, caplog):
     monkeypatch.setattr(download, "_download_anonymously", _failing_anonymous)
     assert download.main(["--dest", str(tmp_path / "raw")]) == 1
-    assert "anonymous download failed" in capsys.readouterr().err
+    assert "anonymous download failed" in caplog.text

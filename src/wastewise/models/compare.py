@@ -10,6 +10,8 @@ Usage:
 
 from __future__ import annotations
 
+import logging
+
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
@@ -20,6 +22,9 @@ from wastewise.models.alternative import predict_ridge, train_ridge
 from wastewise.models.evaluate import evaluate
 from wastewise.models.split import Fold
 from wastewise.models.train import DEFAULT_PARAMS, predict_orders, train_lightgbm
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 CV_COMPARISON_FILE = "cv_model_comparison.csv"
 TWEEDIE_PARAMS = {"objective": "tweedie", "tweedie_variance_power": 1.5}
@@ -74,6 +79,7 @@ def summarize_cv(cv: pd.DataFrame, metric: str = "WAPE", reference: str = "ridge
 
 
 def main() -> None:
+    setup_logging()
     from wastewise.features.build import load_features
     from wastewise.models.baselines import add_baseline_forecasts
     from wastewise.models.split import expanding_folds, split_weeks
@@ -85,7 +91,7 @@ def main() -> None:
     tuned = load_best_params()
     cv = cv_compare(data, expanding_folds(weeks.validation[1]), tuned[0] if tuned else None)
     cv.round(6).to_csv(REPORTS_DIR / CV_COMPARISON_FILE, index=False)
-    print(summarize_cv(cv).round(4).to_string())
+    logger.info("Paired cross validation:\n%s", summarize_cv(cv).round(4).to_string())
 
 
 if __name__ == "__main__":

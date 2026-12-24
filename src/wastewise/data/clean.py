@@ -11,6 +11,7 @@ Running this module builds data/processed/clean.parquet from data/interim/:
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -26,6 +27,9 @@ from wastewise.config import (
 )
 from wastewise.data.load import load_interim_merged
 from wastewise.data.validate import validate
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 KEY_COLS = [TIME_COL, *SERIES_KEYS]
 DROP_COLS = ["id"]
@@ -110,8 +114,8 @@ def build_clean_dataset(
     out_path = Path(processed_dir) / CLEAN_FILE
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cleaned.to_parquet(out_path, index=False)
-    print(f"Cleaning: {report.summary()}")
-    print(f"Wrote validated clean dataset to {out_path}")
+    logger.info("Cleaning: %s", report.summary())
+    logger.info("Wrote validated clean dataset to %s", out_path)
     return out_path
 
 
@@ -124,4 +128,5 @@ def load_clean(processed_dir: Path = PROCESSED_DATA_DIR) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
+    setup_logging()
     build_clean_dataset()

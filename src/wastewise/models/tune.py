@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import time
 
 import numpy as np
@@ -18,6 +19,9 @@ import pandas as pd
 
 from wastewise.config import RANDOM_SEED, REPORTS_DIR
 from wastewise.models.split import Fold
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 SEARCH_SPACE: dict[str, list] = {
     "learning_rate": [0.03, 0.05, 0.1],
@@ -78,11 +82,12 @@ def random_search(
                 "seconds": round(time.time() - start, 1),
             }
         )
-        print(f"trial {i}/{n_trials}: WAPE={rows[-1]['cv_WAPE']:.4f} {cand}")
+        logger.info("Trial %d/%d: WAPE=%.4f %s", i, n_trials, rows[-1]["cv_WAPE"], cand)
     return pd.DataFrame(rows).sort_values("cv_WAPE").reset_index(drop=True)
 
 
 def main(argv: list[str] | None = None) -> None:
+    setup_logging()
     from wastewise.config import VALIDATION_WEEKS
     from wastewise.features.build import load_features
     from wastewise.models.baselines import add_baseline_forecasts
@@ -105,7 +110,7 @@ def main(argv: list[str] | None = None) -> None:
     floats = {"learning_rate", "feature_fraction", "lambda_l2"}
     best = {k: float(v) if k in floats else int(v) for k, v in best.items()}
     (REPORTS_DIR / BEST_PARAMS_FILE).write_text(json.dumps(best, indent=2) + "\n", encoding="utf-8")
-    print(f"best: {best} (cv WAPE {results.iloc[0]['cv_WAPE']:.4f})")
+    logger.info("Best: %s (CV WAPE %.4f)", best, results.iloc[0]["cv_WAPE"])
 
 
 if __name__ == "__main__":

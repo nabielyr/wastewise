@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -21,6 +22,9 @@ import pandas as pd
 from wastewise.config import MODELS_DIR, RANDOM_SEED, TARGET_COL
 from wastewise.features.build import categorical_feature_names, feature_columns
 from wastewise.models.split import Fold
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_PARAMS: dict = {
     "objective": "regression",
@@ -123,20 +127,21 @@ def load_model(model_dir: Path = MODELS_DIR, name: str = "lgbm") -> tuple[lgb.Bo
 
 
 def main() -> None:
+    setup_logging()
     from wastewise.features.build import load_features
     from wastewise.models.evaluate import evaluate
     from wastewise.models.split import time_split
     from wastewise.models.tune import load_best_params
 
     parts, weeks = time_split(load_features())
-    print(weeks.describe())
+    logger.info(weeks.describe())
     tuned = load_best_params()
     params = tuned[0] if tuned else {}
-    print(f"params: {'tuned (reports/best_params.json)' if tuned else 'defaults'} {params}")
+    logger.info("%s parameters: %s", "Tuned" if tuned else "Default", params)
     model = train_lightgbm(parts["train"], parts["validation"], params=params)
-    print(f"best iteration: {model.best_iteration}")
+    logger.info("Best iteration: %d", model.best_iteration)
     scores = evaluate(parts["validation"][TARGET_COL], predict_orders(model, parts["validation"]))
-    print("validation:", {k: round(v, 4) for k, v in scores.items()})
+    logger.info("Validation: %s", {k: round(v, 4) for k, v in scores.items()})
 
     path = save_model(
         model,
@@ -148,7 +153,7 @@ def main() -> None:
             "validation_metrics": scores,
         },
     )
-    print(f"saved model to {path}")
+    logger.info("Saved model to %s", path)
 
 
 def cross_validate(

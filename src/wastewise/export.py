@@ -10,12 +10,16 @@ Usage:
 from __future__ import annotations
 
 import json
+import logging
 import shutil
 from pathlib import Path
 
 import pandas as pd
 
 from wastewise.config import APP_DATA_DIR, PROCESSED_DATA_DIR, REPORTS_DIR, TARGET_COL
+from wastewise.utils.log import setup_logging
+
+logger = logging.getLogger(__name__)
 
 MAX_TOTAL_MB = 50.0
 
@@ -118,10 +122,11 @@ def export_app_artifacts(
 
 
 def main() -> None:
+    setup_logging()
     sizes = export_app_artifacts()
     for name, mb in sizes.items():
-        print(f"{name:<45} {mb:7.2f} MB")
-    print(f"{'total':<45} {sum(sizes.values()):7.2f} MB (limit {MAX_TOTAL_MB:.0f} MB)")
+        logger.info("%-45s %7.2f MB", name, mb)
+    logger.info("%-45s %7.2f MB (limit %.0f MB)", "total", sum(sizes.values()), MAX_TOTAL_MB)
 
 
 if __name__ == "__main__":
