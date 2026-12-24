@@ -9,7 +9,7 @@ else
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help venv install lint format test data interim clean-data features train predict app-data
+.PHONY: help venv install lint format test data interim clean-data features train predict compare reports app-data pipeline
 
 help:
 	@echo Targets:
@@ -23,7 +23,10 @@ help:
 	@echo   features  build model features into data/processed/features.parquet
 	@echo   train    train LightGBM and save it with metadata to models/
 	@echo   predict  refit final models and write holdout predictions
+	@echo   compare  cross-validate the candidate models, about 2 minutes
+	@echo   reports  build all result tables in reports
 	@echo   app-data  export small dashboard artifacts into data/app
+	@echo   pipeline  run everything from raw data to dashboard artifacts
 
 venv:
 	$(SYS_PY) -m venv .venv
@@ -63,5 +66,18 @@ train:
 predict:
 	$(PY) -m wastewise.models.predict
 
+compare:
+	$(PY) -m wastewise.models.compare
+
+reports:
+	$(PY) -m wastewise.reports
+
 app-data:
+	$(PY) -m wastewise.export
+
+# Uses the tuned parameters in reports/best_params.json; re-tune with python -m wastewise.models.tune
+pipeline: features
+	$(PY) -m wastewise.models.compare
+	$(PY) -m wastewise.models.predict
+	$(PY) -m wastewise.reports
 	$(PY) -m wastewise.export
