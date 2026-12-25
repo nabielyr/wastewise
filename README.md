@@ -1,5 +1,9 @@
 # WasteWise
 
+[![CI](https://github.com/nabielyr/wastewise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nabielyr/wastewise/actions/workflows/ci.yml)
+[![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2E7D5B)](LICENSE)
+
 Demand forecasting and food waste simulation for food supply chains.
 
 Central kitchens, caterers and restaurant chains decide how much to prepare before they know how much will be ordered. Prepare too much and food is thrown away. Prepare too little and customers go unserved. WasteWise forecasts next week's orders for every meal at every distribution center, then simulates what happens when a kitchen stocks according to that forecast.
