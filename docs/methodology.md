@@ -1,8 +1,7 @@
 # Methodology
 
-How WasteWise turns weekly order history into forecasts and, later, into stocking decisions.
-All numbers below come from the runs saved in `reports/` and the notebooks in `notebooks/`.
-The waste simulation and the full list of limitations are added in Phase 8 and 11.
+How WasteWise turns weekly order history into forecasts, and forecasts into stocking decisions.
+All numbers come from the result tables in `reports/`, which `make pipeline` rebuilds from the raw data.
 
 ## 1. Data
 
@@ -77,8 +76,8 @@ From `reports/model_comparison.csv` and `reports/bias_correction.csv`:
 | Model | WAPE | MAE | RMSE | RMSLE | Bias % |
 |---|---:|---:|---:|---:|---:|
 | naive | 0.348 | 79.1 | 136.1 | 0.671 | +1.4% |
-| ma4 | 0.360 | 81.7 | 162.6 | 0.627 | +4.3% |
-| ma12 | 0.382 | 86.8 | 160.5 | 0.624 | +10.3% |
+| ma4 | 0.359 | 81.7 | 162.6 | 0.627 | +4.3% |
+| ma12 | 0.382 | 86.8 | 160.5 | 0.624 | +10.2% |
 | seasonal naive | 0.534 | 121.3 | 233.5 | 0.804 | +10.8% |
 | ridge | 0.270 | 61.4 | 104.3 | 0.482 | -4.2% |
 | lgbm | 0.276 | 62.8 | 110.4 | 0.469 | -11.1% |
@@ -92,8 +91,9 @@ From `reports/model_comparison.csv` and `reports/bias_correction.csv`:
   categories (55.2% of volume) and loses on Beverages (34.2%) and the highest volume quartile.
 - LightGBM systematically under-forecasts (CV -8.9%, validation -12.4%, holdout -11.1%), the expected
   retransformation effect of a log target. Because this bias is stable, a single factor fitted on
-  validation (k = 1.142) removes it and gives the lowest WAPE, MAE and RMSE. Applying it only to LightGBM is a choice made after
-  seeing the holdout, so it is reported as an experiment. The same correction made Ridge worse (WAPE 0.286), because Ridge's validation bias did not repeat on the holdout.
+  validation (k = 1.142) removes it and gives the lowest WAPE, MAE and RMSE. Applying it only to LightGBM
+  is a choice made after seeing the holdout, so it is reported as an experiment. The same correction made
+  Ridge worse (WAPE 0.286), because Ridge's validation bias did not repeat on the holdout.
 - Errors fall with volume: LightGBM WAPE 0.418 for the lowest quartile of series vs 0.244 for the highest.
 
 ## 7. Explainability
@@ -107,12 +107,85 @@ From `reports/model_comparison.csv` and `reports/bias_correction.csv`:
   exactly to the log prediction (max reconstruction error 3e-11).
 - Large promotions still tend to be under-forecast (example in `notebooks/04_evaluation.ipynb`).
 
-## 8. Known limitations of the forecasting part
+## 8. Waste simulation
 
-- One-week horizon only; ingredient procurement often needs longer lead times.
-- The target appears to be rescaled (values in steps of about 13.4, floor at 13), so forecasts and waste
-  are in rescaled order units.
-- Missing weeks are treated as unknown, not as zero demand; the model is not evaluated on weeks a series
-  did not appear.
-- The bias correction is a single global factor; segment-specific or quantile-based corrections may work
-  better and are left for later.
+The dataset has no waste column, so waste is simulated (`src/wastewise/simulation/`). For every week, center
+and meal in the holdout:
+
+- `stock = ceil(forecast x (1 + buffer))`
+- `waste = max(stock - actual, 0)`, assumed to be thrown away at the end of the week
+- `unmet demand = max(actual - stock, 0)`, assumed to be lost
+
+A **policy** is one forecast plus one buffer. Two rates describe the outcome: the **fill rate** (share of
+demand served) and the **waste rate** (share of prepared portions thrown away).
+
+### Why policies are compared at the same fill rate
+
+A forecast that is too low wastes little because it prepares too little. Without a buffer, LightGBM wastes
+53.9% less than the naive policy but leaves 15.3% more orders unserved. Ridge is better on both counts
+(36.4% less waste, 7.3% fewer unserved orders). Because buffer 0 mixes accuracy with bias, the main
+comparison gives each policy the buffer it needs to serve the same share of demand (D-010).
+
+### Result at a 95% fill rate
+
+From `reports/sim_policies_equal_service_95.csv`:
+
+| Policy | Buffer | Fill rate | Waste rate | Waste vs naive |
+|---|---:|---:|---:|---:|
+| naive | +70.4% | 95.0% | 45.1% | 0.0% |
+| moving average (4w) | +52.8% | 95.0% | 40.4% | -17.3% |
+| ridge | +33.3% | 95.0% | 25.7% | -57.8% |
+| lightgbm | +41.9% | 95.0% | 24.8% | -59.8% |
+
+At a 90% fill rate the reduction is smaller: 49.9% for LightGBM and 47.9% for Ridge. The advantage grows with
+the service level because the naive forecast needs ever larger buffers to cover its biggest misses.
+
+### How the buffer is chosen
+
+The table above sets the buffer on the holdout itself. That makes the comparison like for like, but a kitchen
+could not do it. Two out-of-sample versions show what happens in practice:
+
+| Buffer set on | naive fill rate | lightgbm fill rate | lightgbm waste vs naive |
+|---|---:|---:|---:|
+| The holdout (equal service) | 95.0% | 95.0% | -59.8% |
+| The previous 10 weeks, every week | 97.8% | 97.0% | -74.0% |
+| The previous 6 weeks, every week | 96.8% | 96.7% | -69.8% |
+| Validation weeks 126-135, once | 98.6% | 97.3% | -79.1% |
+
+- Re-setting the buffer every week is the realistic version (D-012,
+  `reports/sim_policies_rolling_95.csv`). All policies end up above the 95% target.
+- A buffer fixed once transfers badly: the validation weeks were spikier for the naive forecast, so its buffer
+  came out at +208.6% and it served far more than intended. The 79.1% therefore overstates the benefit.
+- 59.8% is used as the headline because service is exactly equal there. It is also the lowest of the four.
+
+### Cost and weight
+
+One wasted portion is valued at `checkout_price x 0.35` and weighed at 0.4 kg (D-009). Both are assumptions,
+because the data has no costs or weights, and both can be changed in the dashboard. The percentage reduction
+does not depend on them.
+
+## 9. Limitations
+
+**Data**
+- One company, 145 weeks, and no calendar dates, holidays or weather.
+- Order counts appear to have been rescaled (values move in steps of about 13.4, with a floor at 13), so
+  forecasts and waste are in rescaled units. Percentages are more reliable than absolute portions.
+- Prices have no stated currency, so money is reported in price units.
+- Orders are not the same as demand: if a meal was sold out, the missing orders are not in the data.
+
+**Forecast**
+- One week ahead only. Buying ingredients often needs a longer lead time.
+- Weeks without a record are treated as unknown, not as zero orders, and are not evaluated.
+- The headline accuracy comes from ten weeks. Cross-validation on four earlier periods supports the ranking of
+  the models, but hyperparameters were tuned on those same periods and only for LightGBM.
+- Large promotions tend to be under-forecast.
+
+**Simulation**
+- Waste is simulated, never observed. There is no data on what was actually prepared, stored, donated or
+  thrown away.
+- Everything left at the end of a week is discarded. Food that keeps longer would be wasted less, food that
+  spoils within days would be wasted more.
+- Customers who find a meal sold out do not switch to another one.
+- One buffer applies to the whole network. At the 95% target, LightGBM's fill rate ranges from 85.1% (Biryani)
+  to 97.6% (Rice Bowl), so buffers per category or series would spread service more evenly.
+- The naive policy stands in for current practice. How the company really plans its stock is unknown.
