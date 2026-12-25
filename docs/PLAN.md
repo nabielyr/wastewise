@@ -257,7 +257,7 @@ Desain: bersih, profesional, bukan template default Streamlit polos. Pakai tema 
 - [x] **11.1** README lengkap: latar belakang masalah, pertanyaan, dataset, metode, hasil utama (angka asli dari run), screenshot, cara menjalankan, struktur repo. → `docs: write comprehensive readme`
 - [x] **11.2** Tambah badge (CI, Python version, license) di README. → `docs: add status badges to readme`
 - [x] **11.3** Lengkapi `docs/methodology.md` dengan bagian simulasi waste dan keterbatasan. → `docs: complete methodology with simulation and limitations`
-- [ ] **11.4** Siapkan `requirements.txt` untuk Streamlit Cloud (generate dari pyproject). → `build: add requirements file for streamlit cloud`
+- [x] **11.4** Siapkan `requirements.txt` untuk Streamlit Cloud (generate dari pyproject). → `build: add requirements file for streamlit cloud`
 - [ ] **11.5** Deploy ke Streamlit Community Cloud (saya yang login dan klik deploy; Claude Code siapkan konfigurasi dan instruksinya). → `chore: prepare streamlit cloud deployment config`
 - [ ] **11.6** Tambahkan link demo live dan screenshot/GIF dashboard di README. → `docs: add live demo link and screenshots`
 - [ ] **11.7** Tulis `CHANGELOG.md` dan tag rilis `v1.0.0`. → `docs: add changelog for v1.0.0`

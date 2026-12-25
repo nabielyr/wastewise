@@ -1,0 +1,9 @@
+# Runtime packages of the dashboard (app/), used by Streamlit Community Cloud.
+# A small subset of the dependencies in pyproject.toml: the dashboard only reads data/app/, so it
+# does not need the modeling packages. Versions are the ones the dashboard was tested with.
+# For development, use "make install" instead.
+streamlit==1.67.0
+pandas==3.1.1
+plotly==7.1.0
+pyarrow==26.0.1
+numpy>=1.26
