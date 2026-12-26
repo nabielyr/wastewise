@@ -15,3 +15,5 @@ gatherUsageStats = false
 
 [client]
 toolbarMode = "viewer"
+# visitors get a short message; the full traceback still goes to the server log
+showErrorDetails = "none"
